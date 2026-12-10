@@ -9,6 +9,12 @@
             "command": "test -x vendor/bin/sail || exit 0; ./vendor/bin/sail artisan test >&2 || exit 2",
             "timeout": 300,
             "statusMessage": "テストを実行中..."
+          },
+          {
+            "type": "command",
+            "command": "test -x vendor/bin/sail || exit 0; ./vendor/bin/sail bin pint >&2",
+            "timeout": 120,
+            "statusMessage": "整形を実行中..."
           }
         ]
       }
@@ -23,7 +29,11 @@
       "Bash(sail test)",
       "Bash(sail test *)",
       "Bash(sail artisan test)",
-      "Bash(sail artisan test *)"
+      "Bash(sail artisan test *)",
+      "Bash(./vendor/bin/sail bin pint)",
+      "Bash(./vendor/bin/sail bin pint *)",
+      "Bash(sail bin pint)",
+      "Bash(sail bin pint *)"
     ],
     "ask": [
       "Bash(git push)",
