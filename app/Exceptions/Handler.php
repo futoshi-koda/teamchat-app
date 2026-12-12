@@ -3,6 +3,8 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -25,6 +27,14 @@ class Handler extends ExceptionHandler
     {
         $this->reportable(function (Throwable $e) {
             //
+        });
+
+        // セッション切れ・CSRF トークンの期限切れ（419）は、ログイン画面へ移す（E-14、BH-04）。
+        // TokenMismatchException は、この時点では HttpException(419) に変わっている。
+        $this->renderable(function (HttpException $e, Request $request) {
+            if ($e->getStatusCode() === 419 && ! $request->expectsJson()) {
+                return redirect()->route('login');
+            }
         });
     }
 }
