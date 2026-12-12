@@ -160,6 +160,7 @@ Laravel 標準の `users` をそのまま使う（`database/migrations/2014_10_1
   - `password_reset_tokens`（`2014_10_12_100000_create_password_reset_tokens_table.php`）
   - `personal_access_tokens`（`2019_12_14_000001_create_personal_access_tokens_table.php`）
   - `failed_jobs`（`2019_08_19_000000_create_failed_jobs_table.php`）
+- **`personal_access_tokens` は、ファイルを消しただけでは作られてしまう**。Laravel Sanctum（`composer.json` に入っている）が、自分のマイグレーションをパッケージの中から自動で読み込むため。`AppServiceProvider` の `register()` で `Sanctum::ignoreMigrations()` を呼んで止める（DD-10）。
 - 消したあとの `migrate` で作られる表は、`users`・`channels`・`channel_user`・`messages` の4つと、Laravel 自身の `migrations` だけ。
 - セッション・APIの呼び出し回数の記録は、フレームワーク標準の仕組み（ファイル）で扱い、業務の表にしない（`SESSION_DRIVER=file`、`CACHE_DRIVER=file`）。
 - 編集履歴・削除前の本文・未読・通知・添付・リアクションの表は作らない（Q-25、Q-27、仕様 4）。
@@ -242,7 +243,7 @@ C＝作る、R＝読む、U＝更新、D＝消す。`U*` は論理削除（`dele
 | DD-07 | `users` は標準の列のまま。ただし `email_verified_at` と `remember_token` は使わない | 標準のマイグレーションを大きく変えない。確認メールと「ログイン状態を保つ」は作らない（Q-07、mock: login.html） |
 | DD-08 | メンバーの中間テーブルの名前は **`channel_user`**（`channel_members` にしない） | Laravel の `belongsToMany` の既定の名前に合わせ、テーブル名の指定を要らなくする。`README.md` の「Laravel の形に乗る」にも合う。「メンバー」の読みやすさは、テーブル定義書の説明で補う |
 | **DD-09** | **文字の比べ方は、照合順序に頼らず、列の定義と比べ方で決めた規則を守る**（確定。以前の要確認 OP-D1 の案を採った）。<br>・`messages.body` と `users.name` は `utf8mb4_bin`<br>・検索: 本文とキーワードの両辺を小文字にして `LIKE` で比べる（英字の大文字小文字だけを畳む）。`%`・`_`・エスケープ文字は、ただの文字として探す<br>・チャンネル名の重複: アプリ側で、前後の空白を除いて小文字にして比べる（全角・半角は区別）<br>・メンバー追加の表示名: 文字どおりの一致。メールアドレスは標準の照合順序のまま（大文字小文字を区別しない） | 決めた規則は、検索は「英字の大文字小文字は区別しない・ひらがな／カタカナ・全角／半角は区別する」、チャンネル名の重複は「英字の大文字小文字は同じ・全角半角は区別」、メンバー追加は「表示名は文字どおり」（Q-32 ③、Q-10 ③、Q-17 ②）。標準の `utf8mb4_unicode_ci` は、かな・全角半角の違いも同じとみなす場合があり、規則と合わない可能性がある。この環境では DB を動かせず実機で確かめられないが、この案は照合順序の違いに左右されないので、確認を待たずに採る。一致の結果は、自動テスト（`acceptance.md` TP-2-06・TP-3-03・TP-6-02）で確かめる |
-| **DD-10** | **Laravel 標準の、使わない3つのマイグレーション（`password_reset_tokens`・`personal_access_tokens`・`failed_jobs`）は、ファイルごと消す**（確定）。`users` の `email_verified_at`・`remember_token` の列は、標準のまま残して使わない（DD-07） | 使わない表を作ると、表が7つに増えて「何を使っているか」が読み取れなくなる。2-6 の方針（使わない）を、消すところまで決めた |
+| **DD-10** | **Laravel 標準の、使わない3つのマイグレーション（`password_reset_tokens`・`personal_access_tokens`・`failed_jobs`）は、ファイルごと消す**（確定）。`users` の `email_verified_at`・`remember_token` の列は、標準のまま残して使わない（DD-07）。**あわせて、Sanctum が自動で読み込む `personal_access_tokens` のマイグレーションも `Sanctum::ignoreMigrations()` で止める**（実装中に、ファイルを消しても作られると分かったため追記） | 使わない表を作ると、表が7つに増えて「何を使っているか」が読み取れなくなる。2-6 の方針（使わない）を、消すところまで決めた |
 | **DD-11** | **初期データは、Laravel のシーダー（`DatabaseSeeder`）で投入する**（確定）。値は直書きで固定する（乱数・Factory に頼らない）。<br>・ID: チャンネルは 全体連絡＝1・開発＝2・雑談＝3・採用プロジェクト＝4。ユーザーは 佐藤 太郎＝1・鈴木 花子＝2・高橋 健＝3（仕様 5-4 の表の順。アバターの色がモックと同じになる。SD-15）<br>・日時は `created_at` を明示し、モックの日時のまま<br>・パスワードは、シーダーの中でハッシュにする<br>・`php artisan migrate:fresh --seed` で、何度でも同じ状態に戻せる<br>・削除済みのメッセージは、`body = NULL` と `deleted_at` を同時に入れる（CHECK 制約のため。2-4）<br>・メンバーの行（`channel_user`）は、プライベートの採用プロジェクトだけ（佐藤 太郎・鈴木 花子。DD-03）<br>・条件は Q-42 のとおり（「リリース」を含むのはモックの3件だけ・「議事録」を含むものは0件・返信付き2件以上のうち1件は返信3件以上・「編集済み」1件以上・「削除されました」1件以上）<br>・会話の文面は、シーダーを書くときに、この条件を満たして書く | 手で投入すると同じ状態を再現できない。`acceptance.md` の受け入れ条件は、このIDと件数を前提にしている（AT-02） |
 
 ### 5-3. 要確認
