@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            // 表示名は文字どおりの一致で探す（メンバー追加）ので、大文字小文字を区別する照合順序にする（DD-09）
+            $table->string('name')->collation('utf8mb4_bin');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
