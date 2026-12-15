@@ -46,7 +46,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - **作りは標準の Laravel MVC**（Model・Blade・Controller）。クラス図は作らない。JavaScript は使わなくても動く作りで、文字数の表示の補助だけに使う。二重押しの防止は作らない。検証は必ずサーバー側。
 - **画面の状態は URL で表す**（SPA ではない）。チャンネル画面 `/channels/{channel}` のスレッド・編集中・削除確認・ページ送りは、クエリ `thread` `edit` `delete` `pages` とフラグメント `#m{ID}` `#latest` で持つ。操作後の戻り先ルール（位置の規則）は `permissions-api.md` 2-1。不正なパラメータはエラーにせず通常表示にする。
-- **「見られるチャンネル」の判定は1か所**（公開、または `channel_user` に自分がいる）。画面・検索・URL解決・名前の重複判定がすべて同じ定義を使う（`data.md` 3-1）。見られない／存在しない／権限のない操作はすべて**同じ404画面**（SC-10）にする（PA-01）。作成者専用・本人専用の操作は Policy に置く。
+- **「見られるチャンネル」の判定は1か所**（公開、または `channel_user` に自分がいる）。画面・検索・URL解決・名前の重複判定がすべて同じ定義を使う（`data.md` 3-1）。見られない／存在しない／権限のない操作はすべて**同じ404画面**（SC-10）にする（PA-01）。作成者専用・本人専用の操作は Policy に置き、**呼ぶのはルートの `can:` ミドルウェア**（Controller の `authorize()` や FormRequest の `authorize()` では呼ばない。入力チェックより先に権限を確かめるため。PA-13）。
 - **データ**: `users` / `channels` / `channel_user` / `messages`。返信は `messages` の同じ表で `parent_id` を持つ（1段まで、元と同じチャンネル）。`channel_user` は**プライベートチャンネルだけ**に行を持つ（作成者は作成時に入り、外せない）。メッセージは SoftDeletes で、削除済みは本文 NULL の枠として残す。編集は `is_edited` のみ（`updated_at` なし）。削除済みを含める読み出しは画面だけで、検索と公開APIは除く（`data.md` 3-2）。
 - **公開API**（`/api/` 以下、ログイン状態を見ない読み取り専用）は2本だけ: 公開チャンネル一覧と、そのメッセージ一覧。プライベートの情報は名前も含めて一切返さない。常に JSON（`Accept` がなくても）、項目名は snake_case、日時は `+09:00` つき ISO 8601、不正・非公開・存在しないIDは同一の404。標準の `routes/api.php` の `/api/user`（`auth:sanctum`）は消し、`config/cors.php` の `allowed_origins` は空にする（`permissions-api.md` 3章）。
 - **標準設定の変更が前提**: タイムゾーンを `Asia/Tokyo`、`RouteServiceProvider::HOME` を `/channels` にする。ログイン失敗は「メールアドレス（trim・小文字化）＋IP」の組で1分5回まで（PA-08）。`email_verified_at` と `remember_token` は使わない。
@@ -61,7 +61,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 | 決めごと | 在りか |
 |:--|:--|
-| 見られるチャンネルの判定と、見られない・権限のないときの応答 | `data.md` 3-1、`permissions-api.md` 1-4・1-5、PA-01 |
+| 見られるチャンネルの判定と、見られない・権限のないときの応答、Policy を呼ぶ場所 | `data.md` 3-1、`permissions-api.md` 1-4・1-5、PA-01・PA-13 |
 | 削除済みメッセージの読み出し（どこで含め、どこで除くか） | `data.md` 3-2、BH-02、PA-11 |
 | メッセージの削除の処理（本文の扱い） | `data.md` 2-4・2-5、DD-01 |
 | ログと例外（何を書かない・何を外へ出さない） | `behavior.md` 3-1・E-16・E-18、BH-06 |
