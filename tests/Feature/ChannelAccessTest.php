@@ -217,6 +217,28 @@ class ChannelAccessTest extends TestCase
         $response->assertSee('鈴木 花子')->assertSee('サイドバーに出る')->assertDontSee('is-selected', false);
     }
 
+    /** SC-10: 作成者でない人の404でも、サイドバーは選択中なし（存在しない URL の404と本文が同じ。PA-01） */
+    public function test_作成者以外の404は_サイドバーに選択中のチャンネルが出ず_存在しないurlと本文が同じになる(): void
+    {
+        $creator = User::factory()->create();
+        $other = User::factory()->create();
+        $channel = Channel::factory()->create(['created_by' => $creator->id]);
+
+        $this->actingAs($other)->get(route('channels.show', $channel))->assertOk()->assertSee('is-selected', false);
+
+        $missing = $this->actingAs($other)->get('/channels/999999');
+        foreach ([
+            $this->actingAs($other)->get(route('channels.edit', $channel)),
+            $this->actingAs($other)->get(route('channels.delete', $channel)),
+            $this->actingAs($other)->put(route('channels.update', $channel), ['name' => '乗っ取り']),
+            $this->actingAs($other)->delete(route('channels.destroy', $channel), ['name' => $channel->name]),
+        ] as $response) {
+            $this->assertIsNotFoundScreen($response);
+            $response->assertDontSee('is-selected', false);
+            $this->assertSame($missing->getContent(), $response->getContent());
+        }
+    }
+
     /** 未ログインは、404 ではなくログイン画面へ（F-04、PA-05） */
     public function test_未ログインでチャンネルのurlを開くとログイン画面へ送られる(): void
     {

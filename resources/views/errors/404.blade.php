@@ -1,4 +1,5 @@
-@extends('layouts.app')
+{{-- 作成者でない人の操作では URL の {channel} が解決済みだが、404 の画面は選択中なしにする（screens.md 3-5、SD-17） --}}
+@extends('layouts.app', ['selectedChannelId' => null])
 
 @section('title', 'ページが見つかりません')
 

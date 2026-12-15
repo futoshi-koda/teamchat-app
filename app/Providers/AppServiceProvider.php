@@ -30,9 +30,14 @@ class AppServiceProvider extends ServiceProvider
             $user = auth()->user();
             $routeChannel = request()->route('channel');
 
+            // 画面が selectedChannelId を渡していれば（404 は null）、それを優先する
+            $selected = array_key_exists('selectedChannelId', $view->getData())
+                ? $view->getData()['selectedChannelId']
+                : ($routeChannel instanceof Channel ? $routeChannel->id : null);
+
             $view->with([
                 'sidebarChannels' => $user ? Channel::query()->visibleTo($user)->ordered()->get() : collect(),
-                'selectedChannelId' => $routeChannel instanceof Channel ? $routeChannel->id : null,
+                'selectedChannelId' => $selected,
             ]);
         });
     }
