@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
-{{-- ログイン後の画面の枠（SC-03〜）。上部バーは screens.md 3-1。サイドバーは実装単位2「チャンネル」で足す --}}
+{{-- ログイン後の画面の枠（SC-03〜）。上部バー・サイドバーは screens.md 3-1 --}}
 <div class="app">
     <header class="topbar">
         <div class="topbar__brand"><span class="brandmark">チ</span>チームチャットアプリ</div>
@@ -18,6 +18,8 @@
                 <span>メッセージを検索</span>
             </div>
         </div>
+        {{-- 未ログインでも 404 画面はこの枠を使う（POST /no-such など）ので、ユーザーが無くても壊さない --}}
+        @auth
         <div class="topbar__me">
             <span class="nm">{{ auth()->user()->name }}</span>
             {{-- 見た目はモックのリンク。実体は POST（PA-07） --}}
@@ -26,12 +28,28 @@
                 <button type="submit" class="topbar__logout">ログアウト</button>
             </form>
         </div>
+        @endauth
     </header>
-    <div class="app__body" style="grid-template-columns:minmax(0,1fr)">
+    <div class="app__body">
+        {{-- $sidebarChannels と $selectedChannelId は、AppServiceProvider の View Composer が渡す --}}
+        <nav class="sidebar">
+            <div class="side-group">チャンネル</div>
+            @forelse ($sidebarChannels as $sideChannel)
+                {{-- チャンネルへの入口は #latest（permissions-api.md 2-1、PA-09） --}}
+                <a @class(['side-item', 'is-selected' => $sideChannel->id === $selectedChannelId]) href="{{ route('channels.show', $sideChannel) }}#latest">
+                    <span class="sig">@include('partials.channel-sig', ['channel' => $sideChannel])</span>
+                    <span class="nm">{{ $sideChannel->name }}</span>
+                </a>
+            @empty
+                <div class="side-empty">チャンネルがありません</div>
+            @endforelse
+            <div class="side-foot"><a href="{{ route('channels.index') }}">チャンネル一覧を見る</a></div>
+        </nav>
         <main class="main main--scroll">
             @yield('content')
         </main>
     </div>
 </div>
+@stack('scripts')
 </body>
 </html>
