@@ -5,9 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Channel;
 use App\Support\Text;
 use Closure;
-use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Gate;
 
 /**
  * チャンネルの作成（SC-04）と編集（SC-07）の入力チェック（docs/design/screens.md 4-3、SD-01・SD-20・SD-26）。
@@ -18,12 +16,10 @@ class ChannelRequest extends FormRequest
 {
     public const NAME_TAKEN = '同じ名前のチャンネルがすでにあります';
 
-    /** 編集は作成者だけ。入力チェックより先に確かめ、作成者以外は 404（PA-01）。作成は誰でもできる */
-    public function authorize(): Response|bool
+    /** 権限は、ルートの can: ミドルウェアが入力チェックより先に確かめる（PA-13）。ここでは確かめない */
+    public function authorize(): bool
     {
-        $channel = $this->editingChannel();
-
-        return $channel ? Gate::inspect('update', $channel) : true;
+        return true;
     }
 
     /** 編集のとき、URL にチャンネルがある */

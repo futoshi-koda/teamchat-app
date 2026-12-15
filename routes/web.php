@@ -36,12 +36,20 @@ Route::middleware('auth')->group(function () {
     Route::get('/channels/create', [ChannelController::class, 'create'])->name('channels.create');
     Route::post('/channels', [ChannelController::class, 'store'])->name('channels.store');
 
+    // 「見られる」は Route::bind が確かめる（見られなければ404）。作成者専用の操作は、ここの can: が Policy を呼ぶ。
+    // can: は Controller より前に動くので、FormRequest の入力チェックより先に権限が確かめられる（PA-13）
     Route::whereNumber('channel')->group(function () {
         Route::get('/channels/{channel}', [ChannelController::class, 'show'])->name('channels.show');
-        Route::get('/channels/{channel}/edit', [ChannelController::class, 'edit'])->name('channels.edit');
-        Route::put('/channels/{channel}', [ChannelController::class, 'update'])->name('channels.update');
-        Route::get('/channels/{channel}/delete', [ChannelController::class, 'confirmDestroy'])->name('channels.delete');
-        Route::delete('/channels/{channel}', [ChannelController::class, 'destroy'])->name('channels.destroy');
+
+        Route::middleware('can:update,channel')->group(function () {
+            Route::get('/channels/{channel}/edit', [ChannelController::class, 'edit'])->name('channels.edit');
+            Route::put('/channels/{channel}', [ChannelController::class, 'update'])->name('channels.update');
+        });
+
+        Route::middleware('can:delete,channel')->group(function () {
+            Route::get('/channels/{channel}/delete', [ChannelController::class, 'confirmDestroy'])->name('channels.delete');
+            Route::delete('/channels/{channel}', [ChannelController::class, 'destroy'])->name('channels.destroy');
+        });
     });
 
     // 上のどれにも当たらない URL。ログイン必須の中に置くので、未ログインの人は 404 ではなくログイン画面へ送られる（PA-05）。

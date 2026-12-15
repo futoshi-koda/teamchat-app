@@ -16,7 +16,7 @@ use Illuminate\View\View;
  * チャンネルの一覧・作成・表示・編集・削除（SC-03〜SC-05・SC-07・SC-11 / F-05〜F-11）。
  *
  * 見られないチャンネルは、URL の解決（RouteServiceProvider の Route::bind）の段階で 404 になる。
- * 作成者だけの操作は ChannelPolicy（作成者でなければ 404。PA-01）。
+ * 作成者だけの操作は ChannelPolicy（作成者でなければ 404。PA-01）で、呼ぶのはルートの can: ミドルウェア（PA-13）。
  */
 class ChannelController extends Controller
 {
@@ -67,29 +67,23 @@ class ChannelController extends Controller
         return view('channels.show', ['channel' => $channel]);
     }
 
-    /** SC-07 */
+    /** SC-07。作成者だけ（ルートの can:update。PA-13） */
     public function edit(Channel $channel): View
     {
-        $this->authorize('update', $channel);
-
         return view('channels.edit', ['channel' => $channel]);
     }
 
     public function update(ChannelRequest $request, Channel $channel): RedirectResponse
     {
-        $this->authorize('update', $channel);
-
         // 公開範囲と作成者は変えない（F-10、R-04）
         $channel->update($request->safe()->only(['name', 'description']));
 
         return redirect(route('channels.show', $channel).'#latest');
     }
 
-    /** SC-11 */
+    /** SC-11。作成者だけ（ルートの can:delete。PA-13） */
     public function confirmDestroy(Channel $channel): View
     {
-        $this->authorize('delete', $channel);
-
         // 件数は削除済みも含めた実際の数。メッセージ＝親のない行、返信＝親のある行（data.md 3-2、Q-14）
         $rows = Message::withTrashed()->where('channel_id', $channel->id);
 
@@ -102,8 +96,6 @@ class ChannelController extends Controller
 
     public function destroy(Request $request, Channel $channel): RedirectResponse
     {
-        $this->authorize('delete', $channel);
-
         // 前後の空白を除いて完全一致のときだけ削除する（SD-11、E-10）
         if (Text::normalize($request->input('name')) !== $channel->name) {
             throw ValidationException::withMessages(['name' => self::MESSAGE_NAME_MISMATCH])
