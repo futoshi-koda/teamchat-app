@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@use('App\Models\Channel')
+
 @section('title', 'チャンネルを作る')
 
 @section('content')
@@ -35,15 +37,16 @@
                 </div>
                 <div class="field">
                     <span class="label">公開範囲</span>
-                    @php($visibility = old('visibility', 'public'))
+                    {{-- 初期は公開。エラーで戻ったときは、選んでいた値（SD-26） --}}
+                    @php($private = old('visibility') === Channel::PRIVATE)
                     <div class="radio-set">
                         {{-- 選択中の強調は CSS の :has(input:checked) が行う（JavaScript は使わない。Q-22） --}}
                         <label class="radio">
-                            <input type="radio" name="visibility" value="public" @checked($visibility !== 'private')>
+                            <input type="radio" name="visibility" value="{{ Channel::PUBLIC }}" @checked(! $private)>
                             <span><span class="rt">公開</span><span class="rd" style="display:block">ログインしている社員なら誰でも読み書きできます。</span></span>
                         </label>
                         <label class="radio">
-                            <input type="radio" name="visibility" value="private" @checked($visibility === 'private')>
+                            <input type="radio" name="visibility" value="{{ Channel::PRIVATE }}" @checked($private)>
                             <span><span class="rt">プライベート</span><span class="rd" style="display:block">追加された人だけが読み書きできます。作成者がメンバーを管理します。</span></span>
                         </label>
                     </div>

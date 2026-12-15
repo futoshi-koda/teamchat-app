@@ -199,7 +199,7 @@ hr{border:0;border-top:var(--border);margin:var(--sp-4) 0}
 .radio-set{display:flex;flex-direction:column;gap:var(--sp-2)}
 .radio{display:flex;gap:var(--sp-3);align-items:flex-start;padding:var(--sp-3);border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface);cursor:pointer}
 .radio:hover{border-color:var(--n-400);background:var(--n-25)}
-.radio.is-checked,.radio:has(input:checked){border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent)}
+.radio.is-checked{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent)}
 .radio input{margin:3px 0 0;accent-color:var(--accent)}
 .radio .rt{font-size:var(--fs-label);font-weight:var(--fw-medium)}
 .radio .rd{font-size:var(--fs-caption);color:var(--text-muted)}
@@ -358,3 +358,6 @@ mark{background:#FBEBBD;color:inherit;border-radius:2px;padding:0 1px}
 
 /* サイドバーで、見られるチャンネルが0件のときの文字（SD-25。枠は使わない） */
 .side-empty{margin:1px var(--sp-2);padding:0 var(--sp-3);color:var(--side-text-muted);font-size:var(--fs-caption)}
+
+/* 公開範囲（SC-04）の選択中の強調。モックは .is-checked を手で付けた静止画だが、実画面は選択に追従させる（JavaScript は使わない。Q-22） */
+.radio:has(input:checked){border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent)}
