@@ -58,7 +58,7 @@
     <form class="composer" method="POST" action="{{ route('messages.store', $channel) }}">
         @csrf
         <div @class(['composer__box', 'is-error' => $postError !== ''])>
-            <textarea class="composer__ta" name="body" aria-label="メッセージ" placeholder="#{{ $channel->name }} にメッセージを送る" data-count="post-count" data-limit="{{ config('chat.limits.message_body') }}">{{ $postBody }}</textarea>
+            <textarea class="composer__ta" name="body" aria-label="メッセージ" placeholder="#{{ $channel->name }} にメッセージを送る" data-count="post-count" data-limit="{{ $limit }}">{{ $postBody }}</textarea>
             <div class="composer__foot">
                 <span @class(['count', 'is-over' => $postLength > $limit]) id="post-count">{{ number_format($postLength) }} / {{ number_format($limit) }} 文字</span>
                 <button type="submit" class="btn btn--primary btn--sm">送信</button>

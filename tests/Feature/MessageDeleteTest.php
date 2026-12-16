@@ -140,6 +140,24 @@ class MessageDeleteTest extends TestCase
         $this->assertSame('残した', $mine->fresh()->body);
     }
 
+    /** PA-01・E-03・E-04: 他人のメッセージ・存在しない ID・見られないチャンネルのメッセージは、画面の中身まで同じ 404 */
+    public function test_削除の404は_他人でも存在しなくても見られなくても中身まで同じになる(): void
+    {
+        $other = User::factory()->create();
+        $theirs = Message::factory()->create(['channel_id' => $this->channel->id, 'user_id' => $other->id]);
+        $hidden = Message::factory()->create([
+            'channel_id' => Channel::factory()->private()->create()->id,
+            'user_id' => $other->id,
+        ]);
+
+        $send = fn ($id) => $this->actingAs($this->user)->delete(route('messages.destroy', $id));
+        $notExist = $send(99999);
+
+        $notExist->assertNotFound()->assertSee('ページが見つかりません');
+        $this->assertSame($notExist->getContent(), $send($theirs->id)->assertNotFound()->getContent());
+        $this->assertSame($notExist->getContent(), $send($hidden->id)->assertNotFound()->getContent());
+    }
+
     /** PA-01: 存在しない ID・数字でない ID も同じ 404 */
     public function test_存在しないidは404になる(): void
     {

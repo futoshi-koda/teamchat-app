@@ -23,9 +23,6 @@ class ChannelController extends Controller
 {
     public const MESSAGE_NAME_MISMATCH = 'チャンネル名が一致しません';
 
-    /** 一度に出すメッセージの件数。「さらに古いメッセージを見る」で 50 件ずつ増える（Q-24、SD-04） */
-    public const MESSAGES_PER_PAGE = 50;
-
     /** SC-03 */
     public function index(Request $request): View
     {
@@ -71,7 +68,7 @@ class ChannelController extends Controller
      */
     public function show(Request $request, Channel $channel): View
     {
-        $perPage = self::MESSAGES_PER_PAGE;
+        $perPage = (int) config('chat.messages_per_page');
         $pages = ChannelUrl::positiveInt($request->query('pages')) ?? 1;
 
         // 削除済みも含めて、最新から並べ、1件多く読んで「さらに古いメッセージ」があるかを知る（SD-04）。返信件数は削除済みも数える（data.md 3-2）

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Message;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -22,7 +23,7 @@ class MessageModelTest extends TestCase
 
         $this->assertTrue($message->softDeleteWithBody());
 
-        $row = \DB::table('messages')->find($message->id);
+        $row = DB::table('messages')->find($message->id);
         $this->assertNull($row->body);
         $this->assertNotNull($row->deleted_at);
         $this->assertSoftDeleted('messages', ['id' => $message->id]);
@@ -35,7 +36,7 @@ class MessageModelTest extends TestCase
 
         $message->softDeleteWithBody();
 
-        $this->assertTrue((bool) \DB::table('messages')->find($message->id)->is_edited);
+        $this->assertTrue((bool) DB::table('messages')->find($message->id)->is_edited);
     }
 
     /** BH-02: すでに削除済みなら何も変えない */
@@ -43,12 +44,12 @@ class MessageModelTest extends TestCase
     {
         $message = Message::factory()->create();
         $message->softDeleteWithBody();
-        $first = \DB::table('messages')->find($message->id)->deleted_at;
+        $first = DB::table('messages')->find($message->id)->deleted_at;
 
         $this->travel(5)->minutes();
         $this->assertFalse(Message::withTrashed()->find($message->id)->softDeleteWithBody());
 
-        $this->assertSame($first, \DB::table('messages')->find($message->id)->deleted_at);
+        $this->assertSame($first, DB::table('messages')->find($message->id)->deleted_at);
     }
 
     /** DD-01: 返信の行は触らない */

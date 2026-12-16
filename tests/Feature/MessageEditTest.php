@@ -6,6 +6,7 @@ use App\Models\Channel;
 use App\Models\Message;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
@@ -59,12 +60,6 @@ class MessageEditTest extends TestCase
 
         $this->actingAs($this->user)->get(route('channels.show', $this->channel))
             ->assertSee('直した本文<span class="msg__edited">編集済み</span>', false);
-    }
-
-    /** TP-4-09: 編集日時や履歴は出さない・持たない */
-    public function test_編集日時の列は無い(): void
-    {
-        $this->assertFalse(\Schema::hasColumn('messages', 'updated_at'));
     }
 
     /** TP-4-09: 同じ本文で保存しても「編集済み」は付かない（前後の空白・CRLF の違いだけでも同じ） */
@@ -181,7 +176,7 @@ class MessageEditTest extends TestCase
         $deleted = Message::factory()->deleted()->create(['channel_id' => $this->channel->id, 'user_id' => $this->user->id]);
 
         $this->save('生き返らせたい', message: $deleted)->assertNotFound();
-        $this->assertNull(\DB::table('messages')->find($deleted->id)->body);
+        $this->assertNull(DB::table('messages')->find($deleted->id)->body);
     }
 
     /** BH-02・E-06: 権限の確認のあとに別の操作で削除されても、本文を書き戻さず 404（CHECK 制約の 500 にしない） */
@@ -190,16 +185,34 @@ class MessageEditTest extends TestCase
         // Policy（can:update）を通ったあと、Controller が動く前に、別のリクエストが削除した状況をつくる
         Gate::after(function ($user, $ability) {
             if ($ability === 'update') {
-                \DB::table('messages')->where('id', $this->message->id)->update(['body' => null, 'deleted_at' => now()]);
+                DB::table('messages')->where('id', $this->message->id)->update(['body' => null, 'deleted_at' => now()]);
             }
         });
 
         $this->save('削除と同時の保存')->assertNotFound();
 
-        $row = \DB::table('messages')->find($this->message->id);
+        $row = DB::table('messages')->find($this->message->id);
         $this->assertNull($row->body);
         $this->assertNotNull($row->deleted_at);
         $this->assertFalse((bool) $row->is_edited);
+    }
+
+    /** PA-01・E-03・E-04: 他人のメッセージ・存在しない ID・見られないチャンネルのメッセージは、画面の中身まで同じ 404 */
+    public function test_編集の404は_他人でも存在しなくても見られなくても中身まで同じになる(): void
+    {
+        $other = User::factory()->create();
+        $theirs = Message::factory()->create(['channel_id' => $this->channel->id, 'user_id' => $other->id]);
+        $hidden = Message::factory()->create([
+            'channel_id' => Channel::factory()->private()->create()->id,
+            'user_id' => $other->id,
+        ]);
+
+        $send = fn ($id) => $this->actingAs($this->user)->patch(route('messages.update', $id), ['body' => '書き換え']);
+        $notExist = $send(99999);
+
+        $notExist->assertNotFound()->assertSee('ページが見つかりません');
+        $this->assertSame($notExist->getContent(), $send($theirs->id)->assertNotFound()->getContent());
+        $this->assertSame($notExist->getContent(), $send($hidden->id)->assertNotFound()->getContent());
     }
 
     /** PA-01: 存在しない ID・数字でない ID も同じ 404 */

@@ -25,7 +25,6 @@ class MessageController extends Controller
             'channel_id' => $channel->id,
             'user_id' => $request->user()->id,
             'body' => $request->validated('body'),
-            'created_at' => now(),
         ]);
 
         return redirect(ChannelUrl::show($channel, [], 'latest'));

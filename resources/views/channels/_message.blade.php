@@ -44,7 +44,7 @@
                 @if ($pages > 1)<input type="hidden" name="pages" value="{{ $pages }}">@endif
                 @if ($thread !== null)<input type="hidden" name="thread" value="{{ $thread }}">@endif
                 <div @class(['field', 'is-error' => $editError !== ''])>
-                    <textarea class="textarea" name="body" id="edit-body-{{ $message->id }}" aria-label="メッセージを編集" data-count="edit-count-{{ $message->id }}" data-limit="{{ $limit }}" autofocus>{{ $editBody }}</textarea>
+                    <textarea class="textarea" name="body" id="edit-body-{{ $message->id }}" aria-label="メッセージを編集" data-count="edit-count-{{ $message->id }}" data-limit="{{ $limit }}">{{ $editBody }}</textarea>
                     <div class="field-foot">
                         @if ($editError !== '')
                             <span class="err">{{ $editError }}</span>
