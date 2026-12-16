@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\ChannelController;
+use App\Http\Controllers\MessageController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -50,6 +51,18 @@ Route::middleware('auth')->group(function () {
             Route::get('/channels/{channel}/delete', [ChannelController::class, 'confirmDestroy'])->name('channels.delete');
             Route::delete('/channels/{channel}', [ChannelController::class, 'destroy'])->name('channels.destroy');
         });
+
+        // メッセージの投稿。見られるチャンネルなら誰でも書ける（見られなければ上の束縛で404）
+        Route::post('/channels/{channel}/messages', [MessageController::class, 'store'])->name('messages.store');
+    });
+
+    // メッセージ（返信を含む）の編集・削除。本人だけ（permissions-api.md 2-2、PA-13）。
+    // {message} は数字だけで、見られるチャンネルの中のものだけが解決される（RouteServiceProvider の Route::bind）
+    Route::whereNumber('message')->group(function () {
+        Route::patch('/messages/{message}', [MessageController::class, 'update'])
+            ->middleware('can:update,message')->name('messages.update');
+        Route::delete('/messages/{message}', [MessageController::class, 'destroy'])
+            ->middleware('can:delete,message')->name('messages.destroy');
     });
 
     // 上のどれにも当たらない URL。ログイン必須の中に置くので、未ログインの人は 404 ではなくログイン画面へ送られる（PA-05）。
