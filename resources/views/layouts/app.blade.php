@@ -45,7 +45,8 @@
             @endforelse
             <div class="side-foot"><a href="{{ route('channels.index') }}">チャンネル一覧を見る</a></div>
         </nav>
-        <main class="main main--scroll">
+        {{-- 既定は面ぜんたいがスクロールする。チャンネル画面だけは、一覧がスクロールして投稿欄が下に残るよう、main-class を差し替える --}}
+        <main class="main @yield('main-class', 'main--scroll')">
             @yield('content')
         </main>
     </div>

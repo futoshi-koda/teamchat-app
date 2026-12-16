@@ -361,3 +361,30 @@ mark{background:#FBEBBD;color:inherit;border-radius:2px;padding:0 1px}
 
 /* 公開範囲（SC-04）の選択中の強調。モックは .is-checked を手で付けた静止画だが、実画面は選択に追従させる（JavaScript は使わない。Q-22） */
 .radio:has(input:checked){border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent)}
+
+/* チャンネル画面（SC-05）。一覧だけがスクロールし、ヘッダーと投稿欄は動かさない */
+.main--chat{min-height:0;overflow:hidden}
+
+/* 「さらに古いメッセージを見る」（No.6）。一覧の一番上 */
+.older{display:flex;justify-content:center;margin:0 var(--sp-6) var(--sp-2)}
+.older a{padding:4px var(--sp-3);border-radius:var(--r-md);font-size:var(--fs-caption);font-weight:var(--fw-medium)}
+.older a:hover{background:var(--accent-soft);text-decoration:none}
+
+/* ホバーの操作は、行にマウスを乗せた・キーボードで入ったときだけ出す（モックは静止画なので出しっぱなし） */
+.msg .msg__acts{opacity:0;pointer-events:none}
+.msg:hover .msg__acts,.msg:focus-within .msg__acts{opacity:1;pointer-events:auto}
+/* display:none にしない（キーボードで届くように opacity で隠す）。ホバーのない端末では、出しっぱなしにする */
+@media (hover:none){.msg .msg__acts{opacity:1;pointer-events:auto}}
+
+/* 「返信N件」は、実装単位4では文字だけ（SD-27）。押せるように見せない */
+.thread-link--text:hover{border-color:transparent;background:transparent}
+.thread-link--text{cursor:default}
+
+/* 編集中（No.18）・削除の確認（No.19）。本文の場所に入る */
+.msg-edit .field{margin-bottom:var(--sp-2)}
+.msg-edit .textarea{min-height:72px}
+.msg-confirm__text{margin-bottom:var(--sp-2);font-size:var(--fs-body);line-height:var(--lh-relaxed);color:var(--text)}
+
+/* 投稿欄のエラー（No.20）。投稿欄の下に出す */
+.composer__box.is-error{border-color:var(--danger)}
+.composer__err{margin-top:var(--sp-2)}

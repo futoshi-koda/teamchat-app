@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ChannelRequest;
 use App\Models\Channel;
 use App\Models\Message;
+use App\Support\ChannelUrl;
 use App\Support\Text;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -61,10 +62,45 @@ class ChannelController extends Controller
         return redirect(route('channels.show', $channel).'#latest');
     }
 
-    /** SC-05。メッセージの一覧と投稿欄は実装単位4で足す */
-    public function show(Channel $channel): View
+    /**
+     * SC-05。メッセージの一覧（最新 50 × pages 件）・投稿欄・編集中・削除の確認。
+     * 画面の状態は URL のクエリ（pages・edit・delete）で表し、不正な値はエラーにせず通常の表示にする（PA-03）。
+     */
+    public function show(Request $request, Channel $channel): View
     {
-        return view('channels.show', ['channel' => $channel]);
+        $perPage = (int) config('chat.messages_per_page');
+        $pages = ChannelUrl::positiveInt($request->query('pages')) ?? 1;
+
+        // 削除済みも含めて、最新から並べ、1件多く読んで「さらに古いメッセージ」があるかを知る（SD-04）。返信件数は削除済みも数える（data.md 3-2）
+        $latest = Message::query()
+            ->inChannelList($channel)
+            ->with('user')
+            ->withCount(['replies as replies_count' => fn ($query) => $query->withTrashed()])
+            ->orderByDesc('created_at')->orderByDesc('id')
+            ->limit($perPage * $pages + 1)
+            ->get();
+
+        $hasOlder = $latest->count() > $perPage * $pages;
+        $messages = $latest->take($perPage * $pages)->reverse()->values();
+
+        // edit・delete は、画面に出ている自分の削除されていないメッセージのときだけ有効。両方あれば edit だけ（TP-4-04）
+        $target = function (string $key) use ($request, $messages) {
+            $id = ChannelUrl::positiveInt($request->query($key));
+            $message = $id === null ? null : $messages->firstWhere('id', $id);
+
+            return $message !== null && $request->user()->can('update', $message) ? $message->id : null;
+        };
+        $editId = $target('edit');
+        $deleteId = $editId === null ? $target('delete') : null;
+
+        return view('channels.show', [
+            'channel' => $channel,
+            'messages' => $messages,
+            'hasOlder' => $hasOlder,
+            'pages' => $pages,
+            'editId' => $editId,
+            'deleteId' => $deleteId,
+        ]);
     }
 
     /** SC-07。作成者だけ（ルートの can:update。PA-13） */
