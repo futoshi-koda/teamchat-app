@@ -33,7 +33,16 @@
       "Bash(./vendor/bin/sail bin pint)",
       "Bash(./vendor/bin/sail bin pint *)",
       "Bash(sail bin pint)",
-      "Bash(sail bin pint *)"
+      "Bash(sail bin pint *)",
+      "Bash(./vendor/bin/sail artisan make:*)",
+      "Bash(sail artisan make:*)",
+      "Bash(./vendor/bin/sail artisan route:list)",
+      "Bash(./vendor/bin/sail artisan route:list *)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
     ],
     "ask": [
       "Bash(git push)",
