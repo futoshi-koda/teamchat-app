@@ -156,7 +156,7 @@ JavaScript を使わずにスレッド・編集中・削除確認を表す（Q-2
 | DELETE | `/channels/{channel}` | `ChannelController@destroy` | F-11 | auth・作成者・名前が一致 | SC-03 |
 | GET | `/channels/{channel}/members` | `ChannelMemberController@index` | SC-08 / F-12 | auth・作成者・プライベート | — |
 | POST | `/channels/{channel}/members` | `ChannelMemberController@store` | F-13 | 同上 | SC-08 |
-| DELETE | `/channels/{channel}/members/{user}` | `ChannelMemberController@destroy` | F-14 | 同上・対象が作成者でない | SC-08 |
+| DELETE | `/channels/{channel}/members/{user}` | `ChannelMemberController@destroy` | F-14 | 同上・対象がメンバーで、作成者でない（違えば404。E-08） | SC-08 |
 | POST | `/channels/{channel}/messages` | `MessageController@store` | F-16 | auth・見られる | SC-05（最新の位置） |
 | GET | `/messages/{message}` | `MessageController@show` | F-22（結果から移動。Q-35） | auth・見られる（削除済みでも可。PA-10） | 該当メッセージの位置の SC-05 へ移す（返信なら `thread` つき。削除済みなら「削除されました」の枠の位置） |
 | PATCH | `/messages/{message}` | `MessageController@update` | F-17（返信の編集も） | auth・本人 | 元の画面の状態 |
