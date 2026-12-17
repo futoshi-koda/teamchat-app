@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 現状
 
-「チームチャットアプリ」（社内向けチャット。Laravel 10 / PHP ^8.1 / MySQL 8.4）の開発用リポジトリ。**機能のコードはまだ1行もない**（`app/` は Laravel 標準の雛形だけ、`routes/web.php` は welcome 画面だけ）。作るべきものは `docs/` と `mockup/` に書いてある。ドキュメントとコミットメッセージは日本語。
+「チームチャットアプリ」（社内向けチャット。Laravel 10 / PHP ^8.1 / MySQL 8.4）の開発用リポジトリ。**機能は、`acceptance.md` の7単位のうち、認証・チャンネル・メンバー管理・メッセージまで実装済み**で、スレッド・検索・公開API は未実装（`routes/api.php` は標準のまま）。どこまで進んだかは、GitHub のイシュー（1単位＝1件）の状態で見る。作るべきものは `docs/` と `mockup/` に書いてある。ドキュメントとコミットメッセージは日本語。
 
 ## コマンド
 
@@ -52,7 +52,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **標準設定の変更が前提**: タイムゾーンを `Asia/Tokyo`、`RouteServiceProvider::HOME` を `/channels` にする。ログイン失敗は「メールアドレス（trim・小文字化）＋IP」の組で1分5回まで（PA-08）。`email_verified_at` と `remember_token` は使わない。
 - **文字の扱い**: 改行は受信時に LF へ正規化 → 前後の空白を除く → Unicode コードポイントで文字数判定。上限（表示名30・チャンネル名50・説明200・本文1,000）は設定1か所に置く。`messages.body` と `users.name` は `utf8mb4_bin`、検索は両辺を小文字にした `LIKE`（`%` `_` はただの文字）（DD-05, DD-09, SD-20）。
 - **入力チェックのメッセージは日本語**で書く（文言は `screens.md` の入力チェックとメッセージの表に合わせる）。
-- ファクトリは `UserFactory` のみ。`Channel` / `Message` のテストデータが必要なら作る必要がある。
+- ファクトリは `UserFactory`・`ChannelFactory`・`MessageFactory` の3つ（`database/factories/`）。`ChannelFactory` は既定が公開で、プライベートは `private()`（作成者をメンバーに入れるのは画面の作成処理の仕事なので、テストでは `members()->attach()` で足す）。`MessageFactory` は返信が `replyTo($parent)`、削除済みが `deleted()`（本文 NULL と `deleted_at` を同時に入れる）。
 - **初期データ**は仕様 5-4 で固定（佐藤 太郎／鈴木 花子／高橋 健、パスワード `password`、チャンネル4つ、返信・編集済み・削除済みを含むメッセージ）。
 
 ## 守ってほしい書き方（書く前に読む）
