@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\ChannelController;
+use App\Http\Controllers\ChannelMemberController;
 use App\Http\Controllers\MessageController;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +51,15 @@ Route::middleware('auth')->group(function () {
         Route::middleware('can:delete,channel')->group(function () {
             Route::get('/channels/{channel}/delete', [ChannelController::class, 'confirmDestroy'])->name('channels.delete');
             Route::delete('/channels/{channel}', [ChannelController::class, 'destroy'])->name('channels.destroy');
+        });
+
+        // メンバー管理。作成者で、プライベートのときだけ（ChannelPolicy::manageMembers。それ以外は 404。PA-01）。
+        // 外す相手が作成者・メンバーでないときの 404 は、Controller が返す（E-08）
+        Route::middleware('can:manageMembers,channel')->group(function () {
+            Route::get('/channels/{channel}/members', [ChannelMemberController::class, 'index'])->name('channels.members.index');
+            Route::post('/channels/{channel}/members', [ChannelMemberController::class, 'store'])->name('channels.members.store');
+            Route::delete('/channels/{channel}/members/{user}', [ChannelMemberController::class, 'destroy'])
+                ->whereNumber('user')->name('channels.members.destroy');
         });
 
         // メッセージの投稿。見られるチャンネルなら誰でも書ける（見られなければ上の束縛で404）
