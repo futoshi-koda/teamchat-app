@@ -36,7 +36,7 @@
         <h2 class="h-heading" style="margin-bottom:var(--sp-3)">メンバー　{{ $members->count() }}人</h2>
         <div class="rows">
             @foreach ($members as $member)
-                @php($isCreator = $member->id === $channel->created_by)
+                @php($isCreator = $channel->isCreatedBy($member))
                 <div class="row">
                     <span class="avatar {{ $member->avatarClass() }}">{{ $member->avatarInitials() }}</span>
                     <div class="row__main">

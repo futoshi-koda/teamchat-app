@@ -16,7 +16,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * 空 → 一致した人の数（0人・2人以上）→ すでにメンバー。1つの欄に出すエラーは最初に当たった1つ（bail）。
  * 権限は、ルートの can: ミドルウェアが入力チェックより先に確かめる（PA-13）ので、authorize() は true のまま。
  */
-class AddMemberRequest extends FormRequest
+class StoreChannelMemberRequest extends FormRequest
 {
     public const NOT_FOUND = '該当する人が見つかりません';
 
@@ -87,7 +87,7 @@ class AddMemberRequest extends FormRequest
     {
         return User::query()
             ->where('name', $value)
-            ->orWhereRaw('email COLLATE utf8mb4_bin = ?', [mb_strtolower($value)])
+            ->orWhereRaw('email COLLATE utf8mb4_bin = ?', [Text::normalizeEmail($value)])
             ->get();
     }
 

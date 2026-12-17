@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\AddMemberRequest;
+use App\Http\Requests\StoreChannelMemberRequest;
 use App\Models\Channel;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -33,7 +33,7 @@ class ChannelMemberController extends Controller
      * 追加は、すでにいれば何もしない形（syncWithoutDetaching）にして、確認と保存のあいだに別の追加が入っても、
      * 主キー違反の例外になりにくくしている（完全には防げない。まれなので許容する）。
      */
-    public function store(AddMemberRequest $request, Channel $channel): RedirectResponse
+    public function store(StoreChannelMemberRequest $request, Channel $channel): RedirectResponse
     {
         $channel->members()->syncWithoutDetaching([$request->foundUser()->id]);
 
@@ -43,7 +43,7 @@ class ChannelMemberController extends Controller
     /** F-14。作成者・メンバーでない人は 404（E-08。作成者の「外す」は画面で無効にしている） */
     public function destroy(Channel $channel, User $user): RedirectResponse
     {
-        abort_if($user->id === $channel->created_by, 404);
+        abort_if($channel->isCreatedBy($user), 404);
 
         // 書いたメッセージは残す（Q-16）。外された人は、このチャンネルを見られなくなる。
         // 消えた行が0なら、メンバーではなかった（二重に押した2回目など）ので 404（E-08）。確認と削除は1回の処理で行う

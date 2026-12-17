@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Http\Requests\AddMemberRequest;
+use App\Http\Requests\StoreChannelMemberRequest;
 use App\Models\Channel;
 use App\Models\Message;
 use App\Models\User;
@@ -77,7 +77,7 @@ class ChannelMemberAddTest extends TestCase
     public function test_メールアドレスのアクセント違いと全角は不一致になる(): void
     {
         foreach (['takahashí@example.com', 'ｔakahashi@example.com'] as $input) {
-            $this->add($input)->assertSessionHasErrors(['member' => AddMemberRequest::NOT_FOUND]);
+            $this->add($input)->assertSessionHasErrors(['member' => StoreChannelMemberRequest::NOT_FOUND]);
         }
 
         $this->assertSame([$this->creator->id], $this->memberIds());
@@ -88,7 +88,7 @@ class ChannelMemberAddTest extends TestCase
     {
         User::factory()->create(['name' => 'Ken Tanaka', 'email' => 'ken@example.com']);
 
-        $this->add('ken tanaka')->assertSessionHasErrors(['member' => AddMemberRequest::NOT_FOUND]);
+        $this->add('ken tanaka')->assertSessionHasErrors(['member' => StoreChannelMemberRequest::NOT_FOUND]);
         $this->add('Ken Tanaka')->assertSessionHasNoErrors();
     }
 
@@ -150,11 +150,11 @@ class ChannelMemberAddTest extends TestCase
     {
         User::factory()->create(['name' => 'takahashi@example.com', 'email' => 'other@example.com']);
 
-        $this->add('takahashi@example.com')->assertSessionHasErrors(['member' => AddMemberRequest::AMBIGUOUS]);
+        $this->add('takahashi@example.com')->assertSessionHasErrors(['member' => StoreChannelMemberRequest::AMBIGUOUS]);
 
         // 一致した2人のうち1人がすでにメンバーでも、「複数」が先
         $this->channel->members()->attach($this->takahashi->id);
-        $this->add('takahashi@example.com')->assertSessionHasErrors(['member' => AddMemberRequest::AMBIGUOUS]);
+        $this->add('takahashi@example.com')->assertSessionHasErrors(['member' => StoreChannelMemberRequest::AMBIGUOUS]);
     }
 
     /** AC-3-1・TP-3-06: 追加された人は、追加前のメッセージも読め、サイドバーにそのチャンネルが出る */
@@ -181,7 +181,7 @@ class ChannelMemberAddTest extends TestCase
         $this->add('高橋 健')->assertSessionHasNoErrors();
         $this->add('高橋 健')
             ->assertRedirect(route('channels.members.index', $this->channel))
-            ->assertSessionHasErrors(['member' => AddMemberRequest::ALREADY_MEMBER]);
+            ->assertSessionHasErrors(['member' => StoreChannelMemberRequest::ALREADY_MEMBER]);
 
         $this->assertSame([$this->creator->id, $this->takahashi->id], $this->memberIds());
     }
