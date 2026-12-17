@@ -38,10 +38,9 @@
                             </div>
                         </div>
                         <div class="row__acts">
-                            {{-- 「メンバー」は自分が作ったプライベートだけ。リンク先は実装単位3で作る（SD-26） --}}
+                            {{-- 「メンバー」は自分が作ったプライベートだけ（SC-08 への入口はここだけ。SD-18） --}}
                             @if ($mine && $channel->isPrivate())
-                                {{-- TODO(#6): メンバー管理（SC-08）のルートができたら route('channels.members', $channel) に直す。それまでは 404（SD-26） --}}
-                                <a class="btn btn--sm" href="{{ url('/channels/'.$channel->id.'/members') }}">メンバー</a>
+                                <a class="btn btn--sm" href="{{ route('channels.members.index', $channel) }}">メンバー</a>
                             @endif
                             {{-- 「編集」は自分が作った行だけ（公開・プライベートとも） --}}
                             @if ($mine)
