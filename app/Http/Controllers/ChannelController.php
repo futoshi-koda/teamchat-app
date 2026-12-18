@@ -64,7 +64,7 @@ class ChannelController extends Controller
 
     /**
      * SC-05。メッセージの一覧（最新 50 × pages 件）・投稿欄・編集中・削除の確認。
-     * 画面の状態は URL のクエリ（pages・edit・delete）で表し、不正な値はエラーにせず通常の表示にする（PA-03）。
+     * 画面の状態は URL のクエリ（pages・thread・edit・delete）で表し、不正な値はエラーにせず通常の表示にする（PA-03）。
      */
     public function show(Request $request, Channel $channel): View
     {
@@ -83,10 +83,25 @@ class ChannelController extends Controller
         $hasOlder = $latest->count() > $perPage * $pages;
         $messages = $latest->take($perPage * $pages)->reverse()->values();
 
-        // edit・delete は、画面に出ている自分の削除されていないメッセージのときだけ有効。両方あれば edit だけ（TP-4-04）
-        $target = function (string $key) use ($request, $messages) {
+        // スレッド（SC-06）。このチャンネルの、返信でないメッセージ（削除済みも）のときだけ開く。`pages` の範囲の外でもよい。
+        // 存在しない・返信・他のチャンネルのIDは、エラーにせずパネルなしで出す（PA-03、TP-5-08）
+        $thread = null;
+        $replies = collect();
+        $threadId = ChannelUrl::positiveInt($request->query('thread'));
+        if ($threadId !== null) {
+            $thread = Message::query()->inChannelList($channel)->with('user')->find($threadId);
+        }
+        if ($thread !== null) {
+            // 返信は全件（ページ分けしない。SD-22）。古いものが上。削除済みも枠で出し、件数にも数える（Q-29）
+            $replies = $thread->replies()->withTrashed()->with('user')->orderBy('created_at')->orderBy('id')->get();
+        }
+
+        // edit・delete は、画面に出ている（本体の一覧とスレッドの返信）自分の削除されていないメッセージのときだけ有効。
+        // 両方あれば edit だけ（TP-4-04）
+        $visible = $messages->concat($replies);
+        $target = function (string $key) use ($request, $visible) {
             $id = ChannelUrl::positiveInt($request->query($key));
-            $message = $id === null ? null : $messages->firstWhere('id', $id);
+            $message = $id === null ? null : $visible->firstWhere('id', $id);
 
             return $message !== null && $request->user()->can('update', $message) ? $message->id : null;
         };
@@ -100,6 +115,8 @@ class ChannelController extends Controller
             'pages' => $pages,
             'editId' => $editId,
             'deleteId' => $deleteId,
+            'thread' => $thread,
+            'replies' => $replies,
         ]);
     }
 

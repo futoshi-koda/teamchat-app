@@ -74,7 +74,9 @@ class MessageDeleteTest extends TestCase
         $this->actingAs($this->user)->get(route('channels.show', $this->channel))
             ->assertSee('このメッセージは削除されました')
             ->assertDontSee('消したい本文')
-            ->assertDontSee('class="msg__acts"', false);
+            // 削除済みには「編集」「削除」を出さない（「返信」は出す。SD-09）
+            ->assertDontSee('title="編集"', false)
+            ->assertDontSee('title="削除"', false);
     }
 
     /** TP-4-14: 返信が付いていても、削除すると返信は残り、件数は数えたまま */

@@ -6,7 +6,7 @@ use App\Support\Text;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * メッセージ本文の入力チェック（投稿・編集の保存。返信は実装単位5）。docs/design/screens.md 4-1・4-3、SD-20、questions.md Q-21。
+ * メッセージ本文の入力チェック（投稿・編集の保存・返信の投稿）。docs/design/screens.md 4-1・4-3、SD-20、questions.md Q-21。
  *
  * 改行を LF にそろえ、前後の空白を除いてから、空・上限（1,000文字。コードポイントで数える）を確かめる。
  * エラーは、同じ画面へ戻して入力値を残す。投稿欄と編集欄は、エラーの入れ物（エラーバッグ）を分ける。

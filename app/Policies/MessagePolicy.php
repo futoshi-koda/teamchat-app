@@ -29,6 +29,15 @@ class MessagePolicy
         return $this->isAuthor($user, $message) ? Response::allow() : Response::denyAsNotFound();
     }
 
+    /**
+     * 返信を付けられるのは、返信でないメッセージだけ（返信への返信はできない。R-08、PA-14）。
+     * 元が削除済みでも通す（R-06）。見られるチャンネルかどうかは、URL の解決が確かめる。
+     */
+    public function reply(User $user, Message $message): Response
+    {
+        return $message->parent_id === null ? Response::allow() : Response::denyAsNotFound();
+    }
+
     private function isAuthor(User $user, Message $message): bool
     {
         return $message->user_id === $user->id;
