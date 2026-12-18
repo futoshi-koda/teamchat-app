@@ -376,6 +376,10 @@ mark{background:#FBEBBD;color:inherit;border-radius:2px;padding:0 1px}
 /* display:none にしない（キーボードで届くように opacity で隠す）。ホバーのない端末では、出しっぱなしにする */
 @media (hover:none){.msg .msg__acts{opacity:1;pointer-events:auto}}
 
+/* スレッドのパネル（SC-06）。画面の高さに収める。これがないと、返信が多いときにパネルが画面より高くなり、ページ全体がスクロールして
+   上部バーと返信欄・投稿欄が画面の外へ出る（grid の行がパネルの中身の高さまで伸びるため）。返信の部分（.thread__body）だけがスクロールする */
+.thread{min-height:0;overflow:hidden}
+
 /* 編集中（No.18）・削除の確認（No.19）。本文の場所に入る */
 .msg-edit .field{margin-bottom:var(--sp-2)}
 .msg-edit .textarea{min-height:72px}
