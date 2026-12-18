@@ -236,15 +236,16 @@ class MessageListTest extends TestCase
         $this->open()->assertSee('返信1件')->assertDontSee('スレッドの中身');
     }
 
-    /** SD-27: 実装単位4では「返信N件」は文字だけ（リンクにしない）。ホバーの「返信」も出さない */
-    public function test_返信_n件は文字だけで_返信のボタンは出さない(): void
+    /** SD-27・TP-5-13: 「返信N件」はスレッドを開くリンク（thread と #m{ID}）。ホバーの「返信」も同じ行き先 */
+    public function test_返信_n件は_スレッドを開くリンクで_ホバーの返信も同じ行き先(): void
     {
-        $parent = $this->write('元', author: $this->user);
+        $parent = $this->write('元');
         Message::factory()->replyTo($parent)->create();
+        $url = e(route('channels.show', ['channel' => $this->channel, 'thread' => $parent->id]).'#m'.$parent->id);
 
         $this->open()
-            ->assertSee('<span class="thread-link thread-link--text">', false)
-            ->assertDontSee('title="返信"', false);
+            ->assertSee('<a class="thread-link" href="'.$url.'">', false)
+            ->assertSee('title="返信" aria-label="返信" href="'.$url.'"', false);
     }
 
     /** TP-4-19: アバターの文字は先頭2文字、地色は id を4で割った余り（同じ人はどの行でも同じ） */
@@ -281,16 +282,19 @@ class MessageListTest extends TestCase
             ->assertSee(e(route('channels.show', ['channel' => $this->channel, 'pages' => 2, 'delete' => $last->id]).'#m'.$last->id), false);
     }
 
-    /** TP-4-10: ホバーの「編集」「削除」は自分のメッセージだけに出る（削除済みには出ない） */
+    /** TP-4-10: ホバーの「編集」「削除」は自分のメッセージだけに出る（削除済みには出ない）。「返信」は削除済みを含む全行に出る（SD-09） */
     public function test_ホバーの操作は自分の削除されていないメッセージだけに出る(): void
     {
         $this->write('他人の', author: User::factory()->create());
-        $this->open()->assertDontSee('class="msg__acts"', false);
+        $this->open()->assertDontSee('title="編集"', false)->assertDontSee('title="削除"', false);
 
         $this->write('自分の');
         Message::factory()->deleted()->create(['channel_id' => $this->channel->id, 'user_id' => $this->user->id]);
 
-        $this->assertSame(1, substr_count($this->open()->getContent(), 'class="msg__acts"'));
+        $content = $this->open()->getContent();
+        $this->assertSame(1, substr_count($content, 'title="編集"'));
+        $this->assertSame(1, substr_count($content, 'title="削除"'));
+        $this->assertSame(3, substr_count($content, 'title="返信"'));
     }
 
     /** F-15・TP-3 の先取り: 見られないプライベートの一覧は 404（本文は出ない） */

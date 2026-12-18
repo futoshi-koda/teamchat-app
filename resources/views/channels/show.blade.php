@@ -5,8 +5,13 @@
 {{-- 一覧だけがスクロールして、ヘッダーと投稿欄は動かない（モックの .main） --}}
 @section('main-class', 'main--chat')
 
+{{-- スレッドが開いているときは、右にパネルの列を足す（SC-06） --}}
+@if ($thread)
+    @section('body-class', 'app__body--thread')
+@endif
+
 @section('content')
-    {{-- SC-05。画面の状態は URL のクエリ（pages・edit・delete）で表す（permissions-api.md 2-1） --}}
+    {{-- SC-05。画面の状態は URL のクエリ（pages・thread・edit・delete）で表す（permissions-api.md 2-1） --}}
     <div class="ch-head">
         <div class="ch-head__main">
             <div class="ch-head__name"><span class="sig">@include('partials.channel-sig', ['channel' => $channel])</span>{{ $channel->name }}</div>
@@ -41,7 +46,7 @@
                 <div class="day-sep"><span>{{ $message->created_at->locale('ja')->isoFormat('YYYY年M月D日（ddd）') }}</span></div>
                 @php $previousDay = $message->created_at->toDateString(); @endphp
             @endif
-            @include('channels._message', ['message' => $message, 'thread' => null])
+            @include('channels._message', ['message' => $message, 'thread' => $thread?->id])
         @endforeach
         {{-- 入口のリンク（サイドバー・作成後・投稿後）は #latest で、ここ（一番下）が見える位置になる --}}
         <div id="latest"></div>
@@ -69,6 +74,55 @@
         @endif
     </form>
 @endsection
+
+{{-- SC-06 スレッドのパネル。SC-05 の状態の1つ（URL の thread）で、独立した画面ではない --}}
+@if ($thread)
+    @section('aside')
+        @php
+            $replyFailed = $errors->hasBag('reply');
+            $replyBody = $replyFailed ? old('body', '') : '';
+            $replyError = $replyFailed ? $errors->getBag('reply')->first('body') : '';
+            $replyLength = App\Support\Text::length($replyBody);
+            $limit = config('chat.limits.message_body');
+            $shared = ['channel' => $channel, 'pages' => $pages, 'editId' => $editId, 'deleteId' => $deleteId, 'thread' => $thread->id];
+        @endphp
+        <aside class="thread">
+            <div class="thread__head">
+                <div>
+                    <div class="t-label">スレッド</div>
+                    <div class="t-caption"><span class="sig">@include('partials.channel-sig', ['channel' => $channel])</span>{{ $channel->name }}</div>
+                </div>
+                {{-- 閉じる（No.2）。thread を外して、元メッセージの位置へ（pages は保つ。PA-09） --}}
+                <a class="icon-btn" title="閉じる" aria-label="閉じる" href="{{ App\Support\ChannelUrl::show($channel, ['pages' => $pages], 'm'.$thread->id) }}"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></a>
+            </div>
+            <div class="thread__body">
+                <div class="thread__origin">
+                    @include('channels._message', $shared + ['message' => $thread, 'origin' => true])
+                </div>
+                {{-- No.4。削除された返信も数える。0件でも出す（SD-10） --}}
+                <div class="thread__count">返信{{ $replies->count() }}件</div>
+                @foreach ($replies as $reply)
+                    @include('channels._message', $shared + ['message' => $reply, 'inThread' => true])
+                @endforeach
+            </div>
+            {{-- No.6。元メッセージが削除済みでも出す（R-06）。エラーは返信欄の下に出す（エラーバッグ reply） --}}
+            <form class="composer" method="POST" action="{{ route('replies.store', $thread) }}">
+                @csrf
+                @if ($pages > 1)<input type="hidden" name="pages" value="{{ $pages }}">@endif
+                <div @class(['composer__box', 'is-error' => $replyError !== ''])>
+                    <textarea class="composer__ta" name="body" aria-label="返信" placeholder="返信を送る" data-count="reply-count" data-limit="{{ $limit }}">{{ $replyBody }}</textarea>
+                    <div class="composer__foot">
+                        <span @class(['count', 'is-over' => $replyLength > $limit]) id="reply-count">{{ number_format($replyLength) }} / {{ number_format($limit) }} 文字</span>
+                        <button type="submit" class="btn btn--primary btn--sm">送信</button>
+                    </div>
+                </div>
+                @if ($replyError !== '')
+                    <div class="err composer__err">{{ $replyError }}</div>
+                @endif
+            </form>
+        </aside>
+    @endsection
+@endif
 
 @push('scripts')
     @include('channels._message-count-script')

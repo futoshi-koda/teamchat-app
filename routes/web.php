@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\ChannelController;
 use App\Http\Controllers\ChannelMemberController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\ReplyController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -73,6 +74,10 @@ Route::middleware('auth')->group(function () {
             ->middleware('can:update,message')->name('messages.update');
         Route::delete('/messages/{message}', [MessageController::class, 'destroy'])
             ->middleware('can:delete,message')->name('messages.destroy');
+
+        // 返信の投稿。見られるチャンネルなら誰でも付けられる。元が返信なら404（MessagePolicy::reply。PA-14）
+        Route::post('/messages/{message}/replies', [ReplyController::class, 'store'])
+            ->middleware('can:reply,message')->name('replies.store');
     });
 
     // 上のどれにも当たらない URL。ログイン必須の中に置くので、未ログインの人は 404 ではなくログイン画面へ送られる（PA-05）。

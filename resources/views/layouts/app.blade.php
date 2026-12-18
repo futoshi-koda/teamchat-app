@@ -30,7 +30,7 @@
         </div>
         @endauth
     </header>
-    <div class="app__body">
+    <div class="app__body @yield('body-class')">
         {{-- $sidebarChannels と $selectedChannelId は、AppServiceProvider の View Composer が渡す --}}
         <nav class="sidebar">
             <div class="side-group">チャンネル</div>
@@ -49,6 +49,8 @@
         <main class="main @yield('main-class', 'main--scroll')">
             @yield('content')
         </main>
+        {{-- スレッドのパネル（SC-06）。SC-05 の右に開く。開いているときだけ、画面が aside と body-class を渡す --}}
+        @yield('aside')
     </div>
 </div>
 @stack('scripts')

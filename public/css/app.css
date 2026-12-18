@@ -376,10 +376,6 @@ mark{background:#FBEBBD;color:inherit;border-radius:2px;padding:0 1px}
 /* display:none にしない（キーボードで届くように opacity で隠す）。ホバーのない端末では、出しっぱなしにする */
 @media (hover:none){.msg .msg__acts{opacity:1;pointer-events:auto}}
 
-/* 「返信N件」は、実装単位4では文字だけ（SD-27）。押せるように見せない */
-.thread-link--text:hover{border-color:transparent;background:transparent}
-.thread-link--text{cursor:default}
-
 /* 編集中（No.18）・削除の確認（No.19）。本文の場所に入る */
 .msg-edit .field{margin-bottom:var(--sp-2)}
 .msg-edit .textarea{min-height:72px}
