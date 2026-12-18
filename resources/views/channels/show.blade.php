@@ -5,10 +5,6 @@
 {{-- 一覧だけがスクロールして、ヘッダーと投稿欄は動かない（モックの .main） --}}
 @section('main-class', 'main--chat')
 
-{{-- スレッドが開いているときは、右にパネルの列を足す（SC-06） --}}
-@if ($thread)
-    @section('body-class', 'app__body--thread')
-@endif
 
 @section('content')
     {{-- SC-05。画面の状態は URL のクエリ（pages・thread・edit・delete）で表す（permissions-api.md 2-1） --}}
@@ -97,7 +93,7 @@
             </div>
             <div class="thread__body">
                 <div class="thread__origin">
-                    @include('channels._message', $shared + ['message' => $thread, 'origin' => true])
+                    @include('channels._message', $shared + ['message' => $thread, 'origin' => true, 'originInList' => $messages->contains('id', $thread->id)])
                 </div>
                 {{-- No.4。削除された返信も数える。0件でも出す（SD-10） --}}
                 <div class="thread__count">返信{{ $replies->count() }}件</div>

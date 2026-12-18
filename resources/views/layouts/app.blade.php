@@ -30,7 +30,7 @@
         </div>
         @endauth
     </header>
-    <div class="app__body @yield('body-class')">
+    <div @class(['app__body', 'app__body--thread' => View::hasSection('aside')])>
         {{-- $sidebarChannels と $selectedChannelId は、AppServiceProvider の View Composer が渡す --}}
         <nav class="sidebar">
             <div class="side-group">チャンネル</div>
@@ -49,7 +49,7 @@
         <main class="main @yield('main-class', 'main--scroll')">
             @yield('content')
         </main>
-        {{-- スレッドのパネル（SC-06）。SC-05 の右に開く。開いているときだけ、画面が aside と body-class を渡す --}}
+        {{-- スレッドのパネル（SC-06）。SC-05 の右に開く。開いているときだけ、画面が aside を渡す（グリッドの列も、これがあるかどうかで決まる） --}}
         @yield('aside')
     </div>
 </div>

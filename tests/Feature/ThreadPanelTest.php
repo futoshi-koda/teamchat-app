@@ -208,7 +208,10 @@ class ThreadPanelTest extends TestCase
         }
 
         $this->open()->assertDontSee('id="m'.$this->parent->id.'"', false);
-        $this->openThread()->assertSee(self::PANEL, false)->assertSee('古いスレッドの返信');
+        $response = $this->openThread()->assertSee(self::PANEL, false)->assertSee('古いスレッドの返信');
+
+        // 一覧に元メッセージがないので、閉じる・返信の戻り先の #m{ID} の行き先として、パネルの元メッセージに id を付ける
+        $this->assertSame(1, substr_count($response->getContent(), 'id="m'.$this->parent->id.'"'));
     }
 
     /** TP-5-13: 「返信N件」・ホバーの「返信」は thread と #m{ID}。pages を保つ。閉じるは thread を外して #m{元ID} */
