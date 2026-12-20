@@ -40,7 +40,7 @@ class RouteServiceProvider extends ServiceProvider
         // 削除済みも解決する（再削除を成功扱いにするため。BH-02）。編集の拒否は MessagePolicy が行う
         Route::bind('message', function (string $value) {
             return Message::withTrashed()
-                ->whereHas('channel', fn ($query) => $query->visibleTo(auth()->user()))
+                ->inVisibleChannels(auth()->user())
                 ->findOrFail($value);
         });
 

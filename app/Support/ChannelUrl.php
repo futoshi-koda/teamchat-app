@@ -13,7 +13,7 @@ use App\Models\Channel;
 class ChannelUrl
 {
     /**
-     * @param  array{pages?: mixed, thread?: mixed, edit?: mixed, delete?: mixed}  $state  不正な値・空は付けない
+     * @param  array{pages?: mixed, thread?: mixed, edit?: mixed, delete?: mixed, hit?: mixed}  $state  不正な値・空は付けない
      * @param  string|null  $fragment  `latest` または `m{ID}`（# は付けない）
      */
     public static function show(Channel $channel, array $state = [], ?string $fragment = null): string
@@ -24,7 +24,8 @@ class ChannelUrl
         if ($pages !== null && $pages > 1) {
             $query['pages'] = $pages;
         }
-        foreach (['thread', 'edit', 'delete'] as $key) {
+        // hit は検索から来たときの目印（GET /messages/{message} だけが付ける。permissions-api.md 2-1）
+        foreach (['thread', 'edit', 'delete', 'hit'] as $key) {
             $value = self::positiveInt($state[$key] ?? null);
             if ($value !== null) {
                 $query[$key] = $value;

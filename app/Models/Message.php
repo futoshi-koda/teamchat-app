@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SearchKeywords;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -52,6 +53,38 @@ class Message extends Model
         return $query->withTrashed()
             ->where('channel_id', $channel->id)
             ->whereNull('parent_id');
+    }
+
+    /**
+     * 見られるチャンネルの中のメッセージ（返信を含む。data.md 3-1）。
+     * URL の解決（Route::bind('message')）と検索が、同じこの定義を使う。削除済みを含めるかは、呼ぶ側が決める。
+     */
+    public function scopeInVisibleChannels(Builder $query, User $user): Builder
+    {
+        return $query->whereHas('channel', fn (Builder $channel) => $channel->visibleTo($user));
+    }
+
+    /**
+     * 検索の対象（F-22・F-23）。見られるチャンネルの、削除されていないメッセージと返信の本文で、
+     * すべてのキーワードを含むもの（AND）。削除済みは SoftDeletes の既定で除く（data.md 3-2）。
+     *
+     * 本文（utf8mb4_bin）とキーワードの両辺を小文字にして LIKE で比べる（DD-09）。
+     * `\` `%` `_` はただの文字として探す。
+     *
+     * @param  list<string>  $keywords  `SearchKeywords::split` の結果
+     */
+    public function scopeSearchableBy(Builder $query, User $user, array $keywords): Builder
+    {
+        $query->inVisibleChannels($user);
+
+        foreach ($keywords as $keyword) {
+            $query->whereRaw(
+                "LOWER(messages.body) LIKE LOWER(?) ESCAPE '\\\\'",
+                ['%'.SearchKeywords::escapeLike($keyword).'%'],
+            );
+        }
+
+        return $query;
     }
 
     /**

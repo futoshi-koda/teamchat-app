@@ -18,6 +18,34 @@ use Illuminate\Http\Request;
  */
 class MessageController extends Controller
 {
+    /**
+     * 検索結果の行の移動先（F-22。PA-04）。対象の位置の SC-05 へ移す。
+     *
+     * 見られないメッセージは、URL の解決（Route::bind）で 404。削除済みでも解決するので、押す前に削除されていても
+     * 404 にせず、枠の位置へ移す（PA-10）。最新の50件に入っていなければ、対象を含むところまで `pages` を広げる（SD-05）。
+     * 返信は、元メッセージの位置でスレッドを開き、`hit` で返信を目立たせる（permissions-api.md 2-1・2-3）。
+     */
+    public function show(Message $message): RedirectResponse
+    {
+        $isReply = $message->parent_id !== null;
+        $anchor = $isReply ? Message::withTrashed()->findOrFail($message->parent_id) : $message;
+
+        // 画面の一覧（返信を除く・削除済みを含む）で、対象より新しいものの数。50件ごとに1ページ
+        $newer = Message::query()
+            ->inChannelList($anchor->channel)
+            ->where(fn ($query) => $query
+                ->where('created_at', '>', $anchor->created_at)
+                ->orWhere(fn ($same) => $same->where('created_at', $anchor->created_at)->where('id', '>', $anchor->id)))
+            ->count();
+        $pages = intdiv($newer, (int) config('chat.messages_per_page')) + 1;
+
+        return redirect(ChannelUrl::show(
+            $anchor->channel,
+            ['pages' => $pages, 'thread' => $isReply ? $anchor->id : null, 'hit' => $message->id],
+            'm'.$anchor->id,
+        ));
+    }
+
     /** 投稿。`{channel}` の解決が「見られる」ことを確かめる（外された人は 404。E-09）。戻り先は pages を外して最新の位置 */
     public function store(StoreMessageRequest $request, Channel $channel): RedirectResponse
     {

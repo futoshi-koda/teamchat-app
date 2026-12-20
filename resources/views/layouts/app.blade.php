@@ -11,13 +11,14 @@
 <div class="app">
     <header class="topbar">
         <div class="topbar__brand"><span class="brandmark">チ</span>チームチャットアプリ</div>
-        {{-- 検索欄は実装単位6「検索」で動かす。いまは見た目だけ --}}
-        <div class="topbar__search">
-            <div class="search-input">
+        {{-- 検索欄（SC-09 への入口。F-22）。ボタンはなく、Enter で送る。エラーはこの欄に出さず、SC-09 の欄の下に出す（SD-03）。
+             キーワードは SC-09 の欄に入るので、ここは常に空（SD-29） --}}
+        <form class="topbar__search" method="GET" action="{{ route('search') }}" role="search">
+            <label class="search-input">
                 <svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14" stroke-linecap="round"/></svg>
-                <span>メッセージを検索</span>
-            </div>
-        </div>
+                <input type="text" name="q" placeholder="メッセージを検索" aria-label="メッセージを検索" autocomplete="off">
+            </label>
+        </form>
         {{-- 未ログインでも 404 画面はこの枠を使う（POST /no-such など）ので、ユーザーが無くても壊さない --}}
         @auth
         <div class="topbar__me">
