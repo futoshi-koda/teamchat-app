@@ -9,7 +9,7 @@
 
         <form method="GET" action="{{ route('search') }}" @class(['field', 'is-error' => $error !== null]) style="margin:var(--sp-5) 0 var(--sp-6);max-width:560px">
             <div class="inline-2">
-                <input class="input" type="text" name="q" value="{{ $keyword }}" aria-label="キーワード" placeholder="メッセージを検索">
+                <input class="input" type="text" name="q" value="{{ $keyword }}" aria-label="キーワード">
                 <button type="submit" class="btn btn--primary">検索</button>
             </div>
             {{-- エラーは欄の下（上部バーには出さない。SD-03） --}}

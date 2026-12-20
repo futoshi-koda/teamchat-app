@@ -23,29 +23,24 @@ class SearchController extends Controller
     {
         // `q` がないときは、欄だけを出す（エラーも件数も出さない。SD-12）
         if (! $request->query->has('q')) {
-            return view('search.index', ['searched' => false, 'keyword' => '', 'error' => null]);
+            return $this->form('', null);
         }
 
-        // 文字列でない（q[]=… など）ときと、UTF-8 として不正な文字列（q=%FF など）は、空と同じ扱い（SD-29）。
-        // 不正な文字列は空白で分けられず、キーワードが0語になって、絞り込みなしで全件が出てしまうため
+        // 文字列でない（q[]=… など）ときと、UTF-8 として不正な文字列（q=%FF など）は、空と同じ扱い（SD-29 ④⑥）
         $raw = $request->query('q');
         $keyword = is_string($raw) && mb_check_encoding($raw, 'UTF-8') ? (Text::normalize($raw) ?? '') : '';
+        $keywords = SearchKeywords::split($keyword);
         $limit = (int) config('chat.limits.search_keyword');
 
+        // 語が0個の検索は、絞り込みなしで全件が出てしまうので、必ずエラーにする（空・空白だけもここ）
         $error = match (true) {
-            $keyword === '' => self::MESSAGE_REQUIRED,
+            $keywords === [] => self::MESSAGE_REQUIRED,
             Text::length($keyword) > $limit => 'キーワードは'.number_format($limit).'文字以内で入力してください',
             default => null,
         };
 
         if ($error !== null) {
-            return view('search.index', ['searched' => false, 'keyword' => $keyword, 'error' => $error]);
-        }
-
-        // 通常は起こらない（空は上で弾いている）が、キーワードなしの検索は、絞り込みなしで全件が出るので、必ずエラーにする
-        $keywords = SearchKeywords::split($keyword);
-        if ($keywords === []) {
-            return view('search.index', ['searched' => false, 'keyword' => '', 'error' => self::MESSAGE_REQUIRED]);
+            return $this->form($keyword, $error);
         }
 
         $perPage = (int) config('chat.search.per_page');
@@ -60,10 +55,9 @@ class SearchController extends Controller
             $page = 1;
         }
 
-        // 新しい順。同じ日時はIDの新しい順（Q-34）
         $results = $query
             ->with(['user', 'channel'])
-            ->orderByDesc('created_at')->orderByDesc('id')
+            ->newestFirst()
             ->forPage($page, $perPage)
             ->get();
 
@@ -77,5 +71,11 @@ class SearchController extends Controller
             'page' => $page,
             'lastPage' => $lastPage,
         ]);
+    }
+
+    /** 検索の欄だけの画面（キーワードなし・入力エラー）。結果も件数も出さない */
+    private function form(string $keyword, ?string $error): View
+    {
+        return view('search.index', ['searched' => false, 'keyword' => $keyword, 'error' => $error]);
     }
 }

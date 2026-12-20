@@ -55,6 +55,29 @@ class Message extends Model
             ->whereNull('parent_id');
     }
 
+    /** 新しい順。同じ日時は ID の新しい順（チャンネル画面の最新から読む順と、検索結果の並び。Q-24・Q-34） */
+    public function scopeNewestFirst(Builder $query): Builder
+    {
+        return $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * 画面の一覧（返信を除く・削除済みを含む）で、チャンネル画面の最新から数えて、このメッセージが入る `pages`。
+     * 「新しい順」（scopeNewestFirst）でこのメッセージより前にあるものを数え、1ページの件数ごとに区切る。
+     * 検索結果から移るとき、対象が見える `pages` を求めるのに使う（permissions-api.md 2-3）。返信ではなく、元メッセージで呼ぶ。
+     */
+    public function pagesToReveal(): int
+    {
+        $newer = static::query()
+            ->inChannelList($this->channel)
+            ->where(fn (Builder $query) => $query
+                ->where('created_at', '>', $this->created_at)
+                ->orWhere(fn (Builder $same) => $same->where('created_at', $this->created_at)->where('id', '>', $this->id)))
+            ->count();
+
+        return intdiv($newer, (int) config('chat.messages_per_page')) + 1;
+    }
+
     /**
      * 見られるチャンネルの中のメッセージ（返信を含む。data.md 3-1）。
      * URL の解決（Route::bind('message')）と検索が、同じこの定義を使う。削除済みを含めるかは、呼ぶ側が決める。

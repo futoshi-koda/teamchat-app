@@ -19,10 +19,8 @@ class SearchKeywords
             return [];
         }
 
-        $words = preg_split('/[\s\p{Z}]+/u', $keyword, -1, PREG_SPLIT_NO_EMPTY) ?: [];
-
         $unique = [];
-        foreach ($words as $word) {
+        foreach (Text::words($keyword) as $word) {
             $unique[mb_strtolower($word)] ??= $word;
         }
 

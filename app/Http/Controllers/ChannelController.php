@@ -76,7 +76,7 @@ class ChannelController extends Controller
             ->inChannelList($channel)
             ->with('user')
             ->withCount(['replies as replies_count' => fn ($query) => $query->withTrashed()])
-            ->orderByDesc('created_at')->orderByDesc('id')
+            ->newestFirst()
             ->limit($perPage * $pages + 1)
             ->get();
 

@@ -23,7 +23,7 @@ class SearchExcerpt
      */
     public static function html(string $body, array $keywords, int $length): HtmlString
     {
-        $text = preg_replace('/\n+/', ' ', str_replace(["\r\n", "\r"], "\n", $body)) ?? $body;
+        $text = preg_replace('/\n+/', ' ', Text::normalizeNewlines($body)) ?? $body;
         $chars = mb_str_split($text);
         $total = count($chars);
 

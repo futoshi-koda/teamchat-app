@@ -195,7 +195,7 @@ class SearchTest extends TestCase
             ->assertSee('キーワードを入力してください');
     }
 
-    public function test_ut_f8として不正なキーワードは_空と同じエラーで_全件が出ない(): void
+    public function test_utf8として不正なキーワードは_空と同じエラーで_全件が出ない(): void
     {
         $this->write('何か');
         $this->write('別の話');
@@ -226,12 +226,14 @@ class SearchTest extends TestCase
         $response = $this->search('リリース');
 
         $response->assertSee('name="q" value="リリース"', false);
+        // 薄い文字は、上部バーの検索欄だけ（SC-09 の欄にはない。SD-29 ⑧）
+        $this->assertSame(1, substr_count($response->getContent(), 'placeholder="メッセージを検索"'));
         $response->assertDontSee('is-selected', false);
     }
 
     // ---- TP-6-07・08: 並び・ページ ----
 
-    public function test_新しい順で_同じ日時は_i_dの新しい順に並ぶ(): void
+    public function test_新しい順で_同じ日時は_idの新しい順に並ぶ(): void
     {
         $oldest = $this->write('古い キーワード', at: now()->subDays(2));
         $sameFirst = $this->write('同時刻の1 キーワード', at: now()->subDay());
@@ -401,7 +403,7 @@ class SearchTest extends TestCase
 
     // ---- 上部バー ----
 
-    public function test_上部バーの検索欄は_検索画面へ_ge_tで送る(): void
+    public function test_上部バーの検索欄は_検索画面へ_getで送る(): void
     {
         $response = $this->actingAs($this->user)->get(route('channels.index'))->assertOk();
 

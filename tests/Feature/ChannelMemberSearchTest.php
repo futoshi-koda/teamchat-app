@@ -101,7 +101,7 @@ class ChannelMemberSearchTest extends TestCase
         $response->assertSee('href="'.route('messages.show', $mine).'"', false);
     }
 
-    public function test_外された人が結果の行の_ur_lを直接開いても_404(): void
+    public function test_外された人が結果の行の_urlを直接開いても_404(): void
     {
         $this->channel->members()->attach($this->member->id);
         $this->channel->members()->detach($this->member->id);

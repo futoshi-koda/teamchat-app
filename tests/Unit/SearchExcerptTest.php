@@ -158,7 +158,7 @@ class SearchExcerptTest extends TestCase
         $this->assertSame([], SearchKeywords::split(null));
     }
 
-    public function test_lik_eの記号はエスケープされる(): void
+    public function test_like用の記号はエスケープされる(): void
     {
         $this->assertSame('50\\%', SearchKeywords::escapeLike('50%'));
         $this->assertSame('a\\_b', SearchKeywords::escapeLike('a_b'));

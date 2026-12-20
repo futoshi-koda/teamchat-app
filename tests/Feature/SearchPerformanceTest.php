@@ -30,7 +30,7 @@ class SearchPerformanceTest extends TestCase
         $private = Channel::factory()->private()->create();
         $private->members()->attach($user->id);
 
-        // 公開2: プライベート（メンバー）1 の割合で10万件。1,000件に1件だけキーワードを含む。返信も混ぜる
+        // 公開2: プライベート（メンバー）1 の割合で10万件。1,000件に1件だけキーワードを含む
         $rows = [];
         $now = now()->format('Y-m-d H:i:s');
         for ($i = 1; $i <= self::TOTAL; $i++) {

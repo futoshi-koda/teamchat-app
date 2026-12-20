@@ -30,18 +30,9 @@ class MessageController extends Controller
         $isReply = $message->parent_id !== null;
         $anchor = $isReply ? Message::withTrashed()->findOrFail($message->parent_id) : $message;
 
-        // 画面の一覧（返信を除く・削除済みを含む）で、対象より新しいものの数。50件ごとに1ページ
-        $newer = Message::query()
-            ->inChannelList($anchor->channel)
-            ->where(fn ($query) => $query
-                ->where('created_at', '>', $anchor->created_at)
-                ->orWhere(fn ($same) => $same->where('created_at', $anchor->created_at)->where('id', '>', $anchor->id)))
-            ->count();
-        $pages = intdiv($newer, (int) config('chat.messages_per_page')) + 1;
-
         return redirect(ChannelUrl::show(
             $anchor->channel,
-            ['pages' => $pages, 'thread' => $isReply ? $anchor->id : null, 'hit' => $message->id],
+            ['pages' => $anchor->pagesToReveal(), 'thread' => $isReply ? $anchor->id : null, 'hit' => $message->id],
             'm'.$anchor->id,
         ));
     }

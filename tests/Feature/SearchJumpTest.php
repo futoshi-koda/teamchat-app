@@ -101,7 +101,7 @@ class SearchJumpTest extends TestCase
         $this->open($messages[1])->assertRedirect($this->expectedUrl(['pages' => 3, 'hit' => $messages[1]->id], 'm'.$messages[1]->id));
     }
 
-    public function test_同じ日時のメッセージは_i_dの新しい順で数える(): void
+    public function test_同じ日時のメッセージは_idの新しい順で数える(): void
     {
         $same = now()->subDay();
         $older = $this->write('同時刻の古いID', $same);
@@ -194,7 +194,7 @@ class SearchJumpTest extends TestCase
         $this->open($message)->assertNotFound();
     }
 
-    public function test_i_dが数字でない_ur_lは404_未ログインはログイン画面へ(): void
+    public function test_idが数字でないurlは404_未ログインはログイン画面へ(): void
     {
         $message = $this->write('対象');
 
