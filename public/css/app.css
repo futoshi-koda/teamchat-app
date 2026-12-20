@@ -235,7 +235,11 @@ hr{border:0;border-top:var(--border);margin:var(--sp-4) 0}
 .brandmark{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:var(--r-sm);background:var(--accent);color:#fff;font-size:12px;font-weight:var(--fw-bold);line-height:1}
 .topbar__search{justify-self:center;width:520px}
 .search-input{display:flex;align-items:center;gap:var(--sp-2);height:30px;padding:0 var(--sp-3);border:1px solid #414A57;border-radius:var(--r-md);background:#2B333D;color:#A9B3BF;font-size:var(--fs-label)}
-.search-input .ic{opacity:.8}
+.search-input .ic{opacity:.8;flex:none}
+.search-input input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--side-text-strong);font:inherit}
+.search-input input::placeholder{color:#A9B3BF}
+.search-input input:focus{outline:none}
+.search-input:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--focus-ring)}
 .topbar__me{display:flex;align-items:center;gap:var(--sp-3);padding-right:var(--sp-5);font-size:var(--fs-label)}
 .topbar__me .nm{color:var(--side-text-strong)}
 .topbar__me a{color:#A9B3BF}
@@ -320,6 +324,9 @@ hr{border:0;border-top:var(--border);margin:var(--sp-4) 0}
 /* 検索結果 */
 .result__meta{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-caption);color:var(--text-muted);margin-bottom:var(--sp-1)}
 .result__ch{color:var(--accent);font-weight:var(--fw-medium)}
+a.row{color:inherit;text-decoration:none}
+/* 検索結果から来たときの対象の行（URL の hit。SD-05）。一致の強調と同じ色 */
+.msg.is-hit,.msg.is-hit:hover{background:#FBEBBD}
 mark{background:#FBEBBD;color:inherit;border-radius:2px;padding:0 1px}
 
 /* 空・0件 */

@@ -6,6 +6,7 @@ use App\Http\Controllers\ChannelController;
 use App\Http\Controllers\ChannelMemberController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\ReplyController;
+use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -70,6 +71,9 @@ Route::middleware('auth')->group(function () {
     // メッセージ（返信を含む）の編集・削除。本人だけ（permissions-api.md 2-2、PA-13）。
     // {message} は数字だけで、見られるチャンネルの中のものだけが解決される（RouteServiceProvider の Route::bind）
     Route::whereNumber('message')->group(function () {
+        // 検索結果の行の移動先。見られるチャンネルの中のものだけ（削除済みでも可。PA-10）
+        Route::get('/messages/{message}', [MessageController::class, 'show'])->name('messages.show');
+
         Route::patch('/messages/{message}', [MessageController::class, 'update'])
             ->middleware('can:update,message')->name('messages.update');
         Route::delete('/messages/{message}', [MessageController::class, 'destroy'])
@@ -79,6 +83,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/messages/{message}/replies', [ReplyController::class, 'store'])
             ->middleware('can:reply,message')->name('replies.store');
     });
+
+    // 検索（SC-09）。対象は、本人が見られるメッセージだけ（permissions-api.md 2-2）
+    Route::get('/search', [SearchController::class, 'index'])->name('search');
 
     // 上のどれにも当たらない URL。ログイン必須の中に置くので、未ログインの人は 404 ではなくログイン画面へ送られる（PA-05）。
     // メソッドは問わない（Route::fallback は GET/HEAD だけで、DELETE /channels/abc などが 405 になり PA-01 とずれるため）

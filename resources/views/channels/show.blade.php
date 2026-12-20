@@ -42,7 +42,7 @@
                 <div class="day-sep"><span>{{ $message->created_at->locale('ja')->isoFormat('YYYY年M月D日（ddd）') }}</span></div>
                 @php $previousDay = $message->created_at->toDateString(); @endphp
             @endif
-            @include('channels._message', ['message' => $message, 'thread' => $thread?->id])
+            @include('channels._message', ['message' => $message, 'thread' => $thread?->id, 'hitId' => $hitId])
         @endforeach
         {{-- 入口のリンク（サイドバー・作成後・投稿後）は #latest で、ここ（一番下）が見える位置になる --}}
         <div id="latest"></div>
@@ -80,7 +80,7 @@
             $replyError = $replyFailed ? $errors->getBag('reply')->first('body') : '';
             $replyLength = App\Support\Text::length($replyBody);
             $limit = config('chat.limits.message_body');
-            $shared = ['channel' => $channel, 'pages' => $pages, 'editId' => $editId, 'deleteId' => $deleteId, 'thread' => $thread->id];
+            $shared = ['channel' => $channel, 'pages' => $pages, 'editId' => $editId, 'deleteId' => $deleteId, 'thread' => $thread->id, 'hitId' => $hitId];
         @endphp
         <aside class="thread">
             <div class="thread__head">

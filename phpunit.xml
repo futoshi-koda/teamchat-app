@@ -12,6 +12,12 @@
             <directory>tests/Feature</directory>
         </testsuite>
     </testsuites>
+    <!-- slow: 10万件を入れる性能テスト（TP-6-18）。既定の実行から外す。回し方は tests/Feature/SearchPerformanceTest.php の冒頭 -->
+    <groups>
+        <exclude>
+            <group>slow</group>
+        </exclude>
+    </groups>
     <source>
         <include>
             <directory>app</directory>

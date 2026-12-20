@@ -76,7 +76,7 @@ class ChannelController extends Controller
             ->inChannelList($channel)
             ->with('user')
             ->withCount(['replies as replies_count' => fn ($query) => $query->withTrashed()])
-            ->orderByDesc('created_at')->orderByDesc('id')
+            ->newestFirst()
             ->limit($perPage * $pages + 1)
             ->get();
 
@@ -108,7 +108,12 @@ class ChannelController extends Controller
         $editId = $target('edit');
         $deleteId = $editId === null ? $target('delete') : null;
 
+        // hit は、検索から来たときの目印。画面に出ている行（一覧とスレッドの返信）のIDのときだけ目立たせる。不正は無視（PA-03）
+        $hitId = ChannelUrl::positiveInt($request->query('hit'));
+        $hitId = $hitId !== null && $visible->contains('id', $hitId) ? $hitId : null;
+
         return view('channels.show', [
+            'hitId' => $hitId,
             'channel' => $channel,
             'messages' => $messages,
             'hasOlder' => $hasOlder,

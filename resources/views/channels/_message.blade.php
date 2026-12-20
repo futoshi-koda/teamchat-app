@@ -2,6 +2,7 @@
     メッセージの1行（SC-05 No.8〜19・SC-06 No.3・No.5。docs/design/screens.md）。チャンネルの一覧と、スレッドのパネル（元メッセージ・返信）の両方に使う。
     受け取るもの: $message（user を読み込み済み。replies_count は一覧の元メッセージだけ）、$channel、$pages、
                   $editId・$deleteId（編集中・削除の確認にするメッセージのID。なければ null）、$thread（開いているスレッドの元ID。なければ null）、
+                  $hitId（検索から来たときの、目立たせる行のID。省略・なしは null。パネルの元メッセージには付けない。SD-05）、
                   $origin（パネルの元メッセージ。省略は false）、$inThread（パネルの返信。省略は false）、$originInList（元メッセージが一覧にもあるか。省略は true）
     パネルの元メッセージは、ホバー操作と「返信N件」を出さない（SD-10）。id は、一覧に同じメッセージがあるとき（$originInList）は付けない（重なるため）。
                   pages の範囲の外で一覧にないときは付ける（閉じる・返信の戻り先の #m{ID} の行き先になる）。
@@ -20,7 +21,7 @@
     $canReply = ! $origin && ! $inThread;
     $canEdit = ! $origin && auth()->user()->can('update', $message);
 @endphp
-<article @if (! $origin || ! ($originInList ?? true)) id="m{{ $message->id }}" @endif @class(['msg', 'msg--deleted' => $isDeleted])>
+<article @if (! $origin || ! ($originInList ?? true)) id="m{{ $message->id }}" @endif @class(['msg', 'msg--deleted' => $isDeleted, 'is-hit' => ! $origin && $message->id === ($hitId ?? null)])>
     @if (($canReply || $canEdit) && ! ($editing || $confirming))
         <div class="msg__acts">
             @if ($canReply)

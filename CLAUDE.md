@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 現状
 
-「チームチャットアプリ」（社内向けチャット。Laravel 10 / PHP ^8.1 / MySQL 8.4）の開発用リポジトリ。**機能は、`acceptance.md` の7単位のうち、認証・チャンネル・メンバー管理・メッセージ・スレッドまで実装済み**で、検索・公開API は未実装（`routes/api.php` は標準のまま）。どこまで進んだかは、GitHub のイシュー（1単位＝1件）の状態で見る。作るべきものは `docs/` と `mockup/` に書いてある。ドキュメントとコミットメッセージは日本語。
+「チームチャットアプリ」（社内向けチャット。Laravel 10 / PHP ^8.1 / MySQL 8.4）の開発用リポジトリ。**機能は、`acceptance.md` の7単位のうち、認証・チャンネル・メンバー管理・メッセージ・スレッド・検索まで実装済み**で、公開API は未実装（`routes/api.php` は標準のまま）。どこまで進んだかは、GitHub のイシュー（1単位＝1件）の状態で見る。作るべきものは `docs/` と `mockup/` に書いてある。ドキュメントとコミットメッセージは日本語。
 
 ## コマンド
 
