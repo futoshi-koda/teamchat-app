@@ -19,7 +19,8 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['*'],
+    // ブラウザからの直接呼び出しは許可しない（Q-41、permissions-api.md 3-6）
+    'allowed_origins' => [],
 
     'allowed_origins_patterns' => [],
 

@@ -55,6 +55,27 @@ class Message extends Model
             ->whereNull('parent_id');
     }
 
+    /**
+     * 公開API に出すメッセージ（返信を除く・削除済みも除く。data.md 3-2、PA-15）。
+     * 一覧の対象は画面と同じ定義（scopeInChannelList）から、削除済みを引いたもの。
+     */
+    public function scopeForPublicApi(Builder $query, Channel $channel): Builder
+    {
+        return $query->inChannelList($channel)->withoutTrashed();
+    }
+
+    /** 件数を1ページの件数で区切ったときのページ数（端数は切り上げ。0件は0ページ）。公開API の最後のページの判定に使う */
+    public static function pageCount(int $total, int $perPage): int
+    {
+        return intdiv($total + $perPage - 1, $perPage);
+    }
+
+    /** 古い順。同じ日時は ID の古い順（公開API の並び。Q-40） */
+    public function scopeOldestFirst(Builder $query): Builder
+    {
+        return $query->orderBy('created_at')->orderBy('id');
+    }
+
     /** 新しい順。同じ日時は ID の新しい順（チャンネル画面の最新から読む順と、検索結果の並び。Q-24・Q-34） */
     public function scopeNewestFirst(Builder $query): Builder
     {

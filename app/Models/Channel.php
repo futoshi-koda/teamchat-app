@@ -27,7 +27,7 @@ class Channel extends Model
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return $query->where(function (Builder $q) use ($user) {
-            $q->where('visibility', self::PUBLIC)
+            $q->onlyPublic()
                 ->orWhereExists(function ($sub) use ($user) {
                     $sub->selectRaw('1')
                         ->from('channel_user')
@@ -35,6 +35,15 @@ class Channel extends Model
                         ->where('channel_user.user_id', $user->id);
                 });
         });
+    }
+
+    /**
+     * 公開チャンネル。「公開」の定義はここ1か所（見られるチャンネルの公開の枝と、公開API が同じものを使う。PA-15）。
+     * ログイン状態は見ない。
+     */
+    public function scopeOnlyPublic(Builder $query): Builder
+    {
+        return $query->where('visibility', self::PUBLIC);
     }
 
     /** 作成が古い順。同じ時刻は ID の古い順（Q-13） */
