@@ -63,6 +63,9 @@ class Handler extends ExceptionHandler
     /**
      * 公開API（`api` と `api/*`）のエラーは、画面とは別の形で返す（permissions-api.md 3-5、PA-15 ③）。
      * 画面（Web）の動きは変えない。
+     *
+     * 注意: `api/*` では、例外自身の `render()`・`Responsable`・`register()` の `renderable`（419 など Web 向け）は
+     * 使わない。返すのは、`renderApi` が作る固定の応答だけ。API に例外を足すときは、`renderApi` を直す。
      */
     public function render($request, Throwable $e)
     {

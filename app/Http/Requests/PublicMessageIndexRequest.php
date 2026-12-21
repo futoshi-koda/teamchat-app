@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\PositiveDigits;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -25,7 +26,7 @@ class PublicMessageIndexRequest extends FormRequest
     {
         return [
             // 先頭が0でない10進の数字だけ（`+1`・`01`・`1.0` は422）。大きさの上限は決めない（PA-16 ①）
-            'page' => ['regex:/\A[1-9][0-9]*\z/'],
+            'page' => ['regex:'.PositiveDigits::PATTERN],
         ];
     }
 

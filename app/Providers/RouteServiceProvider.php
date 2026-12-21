@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Channel;
 use App\Models\Message;
+use App\Support\PositiveDigits;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
@@ -50,7 +51,7 @@ class RouteServiceProvider extends ServiceProvider
         // Web の {channel} と違い、ログイン状態を見ない（auth() を呼ばない）
         Route::bind('publicChannel', function (string $value) {
             // 先頭が0でない10進の数字だけ。`01` が `1` と同じチャンネルに当たらないようにする（PA-16 ②）
-            if (! preg_match('/\A[1-9][0-9]*\z/', $value)) {
+            if (! PositiveDigits::matches($value)) {
                 throw (new ModelNotFoundException)->setModel(Channel::class);
             }
 

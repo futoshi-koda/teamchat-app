@@ -311,6 +311,32 @@ class PublicApiTest extends TestCase
         $this->assertSame('application/json', $seen['存在しないID'][1]);
     }
 
+    /**
+     * TP-7-10・permissions-api.md 3-5: プライベートの存在を隠すための比較。ルートに当たる404（プライベートのID・存在しないID・
+     * 整数でないID・先頭が0のID）は、`Date` と `X-RateLimit-*` を除く、ヘッダーすべてが同じ。
+     */
+    public function test_tp_7_10_ルートに当たる404は_ヘッダー全部が同じ(): void
+    {
+        $private = $this->privateChannel();
+        $urls = [
+            'プライベートのID' => "/api/channels/{$private->id}/messages",
+            '存在しないID' => '/api/channels/999/messages',
+            '整数でないID' => '/api/channels/abc/messages',
+            '先頭が0のID' => "/api/channels/0{$this->channel->id}/messages",
+        ];
+
+        $headers = [];
+        foreach ($urls as $label => $url) {
+            $all = $this->get($url)->assertNotFound()->headers->all();
+            unset($all['date']);
+            $headers[$label] = array_filter($all, fn (string $name) => ! str_starts_with($name, 'x-ratelimit-'), ARRAY_FILTER_USE_KEY);
+            ksort($headers[$label]);
+        }
+
+        $this->assertNotEmpty($headers['プライベートのID']['content-type']);
+        $this->assertCount(1, array_unique(array_map('serialize', $headers)), 'ヘッダーが場合によって違う: '.json_encode($headers, JSON_UNESCAPED_UNICODE));
+    }
+
     /** TP-7-10: ログイン中でも、プライベート（自分がメンバー）のIDは404のまま。公開APIはログインを見ない */
     public function test_tp_7_10_ログイン中のメンバーでもプライベートは404(): void
     {
@@ -508,9 +534,11 @@ class PublicApiTest extends TestCase
         // 「開発」: 削除された高橋 健のメッセージ（返信3件）は出ない
         $dev = $this->get('/api/channels/2/messages')->assertOk();
         $this->assertStringNotContainsString('\\u', $dev->getContent());
-        $this->assertSame(
-            Message::query()->where('channel_id', 2)->whereNull('parent_id')->count(),
-            $dev->json('meta.total'),
-        );
+
+        $inDevelopment = Message::withTrashed()->where('channel_id', 2)->whereNull('parent_id');
+        $deletedIds = (clone $inDevelopment)->whereNotNull('deleted_at')->pluck('id')->all();
+        $this->assertNotEmpty($deletedIds, '初期データの「開発」に、削除された枠がある（空振りにしない）');
+        $this->assertSame([], array_values(array_intersect($deletedIds, collect($dev->json('data'))->pluck('id')->all())));
+        $this->assertSame((clone $inDevelopment)->whereNull('deleted_at')->count(), $dev->json('meta.total'));
     }
 }

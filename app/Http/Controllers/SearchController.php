@@ -49,7 +49,7 @@ class SearchController extends Controller
         $total = (clone $query)->count();
 
         // 不正な値・最後のページを超えるときは、1ページ目（SD-24）
-        $lastPage = max(1, (int) ceil($total / $perPage));
+        $lastPage = max(1, Message::pageCount($total, $perPage));
         $page = ChannelUrl::positiveInt($request->query('page')) ?? 1;
         if ($page > $lastPage) {
             $page = 1;
