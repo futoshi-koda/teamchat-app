@@ -17,7 +17,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./vendor/bin/sail test                 # 全テスト（phpunit。DB は `testing`）
 ./vendor/bin/sail test --filter=ExampleTest      # 1つだけ実行（`sail artisan test --filter=...` でも同じ）
 ./vendor/bin/sail bin pint             # 整形（laravel/pint）
-./vendor/bin/sail npm run dev          # Vite（`npm run build` で本番ビルド）
 ./vendor/bin/sail test tests/Feature/ExampleTest.php   # ファイル指定
 ./vendor/bin/sail stop                 # 止める（`down -v` は DB の中身も消す）
 ```
@@ -25,6 +24,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - テストは `phpunit.xml` で `DB_DATABASE=testing` を使う。`testing` DB は Sail の MySQL コンテナ初回起動時に自動作成される（`compose.yaml`）。
 - 初回起動直後の `migrate` で「Connection refused」が出たら MySQL の起動待ちなので、少し待って再実行する。
 - `compose.yaml` は PHP 8.5 のランタイムを使う（`composer.json` は `^8.1`）。
+- Vite・npm は使わない（`package.json` はない）。CSS は `public/css/app.css` を直接読み込み、JavaScript は画面のテンプレートに直接書く（`features.md` 2-2）。
 
 ## 設計書が正（実装前に読む）
 
