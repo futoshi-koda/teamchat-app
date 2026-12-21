@@ -244,14 +244,14 @@ F-27（入力チェック）は全単位にまたがるので、各単位の TP 
 | TP-7-06 | `reply_count` は、削除された返信を数えない（画面の件数と数え方が違う） | 境界値 | questions.md Q-36／features.md F-25 |
 | TP-7-07 | 50件ちょうどでは `has_next` が `false`、51件で `true` になり、`page=2` に1件出る | 境界値 | permissions-api.md 3-4 |
 | TP-7-08 | 最後のページを超えた `page` は、404ではなく、`data` が空の200（`has_next` は `false`） | 境界値 | permissions-api.md 3-4 |
-| TP-7-09 | `page=0`・`page=abc` は422になる | 異常系 | permissions-api.md 3-5 |
-| TP-7-10 | プライベートのID・存在しないID・整数でないID・`/api/` 以下の存在しないURL・`/api/user` が、本文もヘッダーも同じ404になる | 異常系 | questions.md Q-39／permissions-api.md 3-5、3-6 |
+| TP-7-09 | `page=0`・`page=abc`・`page=`（空）・`page=%2B1`・`page=01`・`page=1.0` は422になる（文言は英語のまま）。極端に大きい `page`（例 `9223372036854775807`、`9223372036854775808`、`99999999999999999999`）は、500にならず、どれも `data` が空の200（`int` の上限の前後で変わらない） | 異常系 | permissions-api.md 3-4・3-5、PA-16 |
+| TP-7-10 | プライベートのID・存在しないID・整数でないID（`abc`・`1abc`・`01`）・`/api/` 以下の存在しないURL・`/api/user` が、本文・状態・`Content-Type` が同じ404になる（`X-RateLimit-*` と `Date` は比べない）。クラス名・IDが本文に出ない | 異常系 | questions.md Q-39／permissions-api.md 3-5、3-6 |
 | TP-7-11 | GET 以外は405で、`Allow: GET, HEAD` が付く。書き込みのAPIはない | 異常系 | permissions-api.md 3-1、3-5 |
 | TP-7-12 | `Accept` ヘッダーがなくても、エラーも含めて JSON で返る | 異常系 | permissions-api.md PA-06 |
 | TP-7-13 | 呼び出しは1分あたり60回まで。60回目は200、61回目は429（`Retry-After` つき）。2本のAPIをまとめて数える | 境界値 | questions.md Q-40／permissions-api.md 3-5、3-6 |
 | TP-7-14 | ブラウザから直接呼ぶための許可（CORS）が付かない（`Access-Control-Allow-Origin` が返らない） | 異常系 | questions.md Q-41／permissions-api.md 3-6 |
 | TP-7-15 | 日時が `+09:00` つきの ISO 8601（例 `2026-08-17T09:12:00+09:00`） | 正常系 | permissions-api.md PA-06 |
-| TP-7-16 | 想定外のエラー（500）で、例外の内容・SQL・クラス名が本文に出ない | 異常系 | permissions-api.md 3-5／behavior.md E-16 |
+| TP-7-16 | 想定外のエラー（500）で、例外の内容・SQL・クラス名が本文に出ない（`APP_DEBUG=true` でも） | 異常系 | permissions-api.md 3-5／behavior.md E-16 |
 | TP-7-17 | チャンネル名・本文・表示名などの日本語が、`\uXXXX` ではなく、そのまま出る | 正常系 | permissions-api.md PA-12 |
 
 ---

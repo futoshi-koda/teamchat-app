@@ -89,5 +89,6 @@ Route::middleware('auth')->group(function () {
 
     // 上のどれにも当たらない URL。ログイン必須の中に置くので、未ログインの人は 404 ではなくログイン画面へ送られる（PA-05）。
     // メソッドは問わない（Route::fallback は GET/HEAD だけで、DELETE /channels/abc などが 405 になり PA-01 とずれるため）
-    Route::any('{fallbackPlaceholder}', fn () => abort(404))->where('fallbackPlaceholder', '.*')->fallback();
+    // `/api` 以下は受けない（公開API は別。専用のフォールバックを置くと、GET 専用の2本への POST が 405 でなく 404 になる。PA-15）
+    Route::any('{fallbackPlaceholder}', fn () => abort(404))->where('fallbackPlaceholder', '^(?!api(?:/|$)).*')->fallback();
 });

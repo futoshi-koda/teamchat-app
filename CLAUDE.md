@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 現状
 
-「チームチャットアプリ」（社内向けチャット。Laravel 10 / PHP ^8.1 / MySQL 8.4）の開発用リポジトリ。**機能は、`acceptance.md` の7単位のうち、認証・チャンネル・メンバー管理・メッセージ・スレッド・検索まで実装済み**で、公開API は未実装（`routes/api.php` は標準のまま）。どこまで進んだかは、GitHub のイシュー（1単位＝1件）の状態で見る。作るべきものは `docs/` と `mockup/` に書いてある。ドキュメントとコミットメッセージは日本語。
+「チームチャットアプリ」（社内向けチャット。Laravel 10 / PHP ^8.1 / MySQL 8.4）の開発用リポジトリ。**機能は、`acceptance.md` の7単位（認証・チャンネル・メンバー管理・メッセージ・スレッド・検索・公開API）がすべて実装済み**（公開API は `routes/api.php` の2本。例外の返し方は `Handler`、PA-15）。どこまで進んだかは、GitHub のイシュー（1単位＝1件）の状態で見る。作るべきものは `docs/` と `mockup/` に書いてある。ドキュメントとコミットメッセージは日本語。
 
 ## コマンド
 
@@ -51,7 +51,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **公開API**（`/api/` 以下、ログイン状態を見ない読み取り専用）は2本だけ: 公開チャンネル一覧と、そのメッセージ一覧。プライベートの情報は名前も含めて一切返さない。常に JSON（`Accept` がなくても）、項目名は snake_case、日時は `+09:00` つき ISO 8601、不正・非公開・存在しないIDは同一の404。標準の `routes/api.php` の `/api/user`（`auth:sanctum`）は消し、`config/cors.php` の `allowed_origins` は空にする（`permissions-api.md` 3章）。
 - **標準設定の変更が前提**: タイムゾーンを `Asia/Tokyo`、`RouteServiceProvider::HOME` を `/channels` にする。ログイン失敗は「メールアドレス（trim・小文字化）＋IP」の組で1分5回まで（PA-08）。`email_verified_at` と `remember_token` は使わない。
 - **文字の扱い**: 改行は受信時に LF へ正規化 → 前後の空白を除く → Unicode コードポイントで文字数判定。上限（表示名30・チャンネル名50・説明200・本文1,000）は設定1か所に置く。`messages.body` と `users.name` は `utf8mb4_bin`、検索は両辺を小文字にした `LIKE`（`%` `_` はただの文字）（DD-05, DD-09, SD-20）。
-- **入力チェックのメッセージは日本語**で書く（文言は `screens.md` の入力チェックとメッセージの表に合わせる）。
+- **入力チェックのメッセージは日本語**で書く（文言は `screens.md` の入力チェックとメッセージの表に合わせる）。ただし公開 API（`/api/`）の 422 は Laravel 標準の英語のまま（PA-16 ③）。
 - ファクトリは `UserFactory`・`ChannelFactory`・`MessageFactory` の3つ（`database/factories/`）。`ChannelFactory` は既定が公開で、プライベートは `private()`（作成者をメンバーに入れるのは画面の作成処理の仕事なので、テストでは `members()->attach()` で足す）。`MessageFactory` は返信が `replyTo($parent)`、削除済みが `deleted()`（本文 NULL と `deleted_at` を同時に入れる）。
 - **初期データ**は仕様 5-4 で固定（佐藤 太郎／鈴木 花子／高橋 健、パスワード `password`、チャンネル4つ、返信・編集済み・削除済みを含むメッセージ）。
 
@@ -66,7 +66,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | メッセージの削除の処理（本文の扱い） | `data.md` 2-4・2-5、DD-01 |
 | ログと例外（何を書かない・何を外へ出さない） | `behavior.md` 3-1・E-16・E-18、BH-06 |
 | 失敗したときの動き（二重削除・同時登録・セッション切れ・ログイン失敗など） | `behavior.md` 3-2 |
-| 公開 API の項目・エラー・回数制限 | `permissions-api.md` 3 章、PA-06・PA-12 |
+| 公開 API の項目・エラー・回数制限 | `permissions-api.md` 3 章、PA-06・PA-12・PA-15・PA-16 |
 | 文字数・改行・パスワードの数え方と照合 | `screens.md` 4-1、SD-20・SD-23、`data.md` DD-05・DD-09 |
 | 入力エラーの文言と、エラーにしないもの | `screens.md` 4-2・4-3・4-4 |
 | 画面の状態（URL のパラメータ）と、操作後の戻り先の位置 | `permissions-api.md` 2-1、PA-03・PA-09 |

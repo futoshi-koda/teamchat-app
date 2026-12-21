@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Models\Channel;
 use App\Models\Message;
+use App\Support\PositiveDigits;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -26,8 +28,9 @@ class RouteServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // 公開API の回数の制限。ログイン状態は見ず、IP だけで数える（Q-40、PA-15）。2本をまとめて数える
         RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+            return Limit::perMinute(60)->by($request->ip());
         });
 
         // 見られるチャンネルだけを URL から解決する。見られない＝存在しない＝同じ 404（PA-01、R-01、data.md 3-1）。
@@ -42,6 +45,17 @@ class RouteServiceProvider extends ServiceProvider
             return Message::withTrashed()
                 ->inVisibleChannels(auth()->user())
                 ->findOrFail($value);
+        });
+
+        // 公開API 用のチャンネル。数字だけで、公開のものだけを解決する。それ以外は同じ404（Q-39、PA-15）。
+        // Web の {channel} と違い、ログイン状態を見ない（auth() を呼ばない）
+        Route::bind('publicChannel', function (string $value) {
+            // 先頭が0でない10進の数字だけ。`01` が `1` と同じチャンネルに当たらないようにする（PA-16 ②）
+            if (! PositiveDigits::matches($value)) {
+                throw (new ModelNotFoundException)->setModel(Channel::class);
+            }
+
+            return Channel::query()->onlyPublic()->findOrFail($value);
         });
 
         $this->routes(function () {
